@@ -1,0 +1,18 @@
+# Dependencies and build files
+node_modules/
+.next/
+.dist/
+.freebuff/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database and uploaded media
+data/*.db*
+data/uploads/
+
+# Logs and generated files
+*.log
+tsconfig.tsbuildinfo
