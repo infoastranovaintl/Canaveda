@@ -141,9 +141,12 @@ export async function ensureSeedAdmin() {
   const existing = await db.get(`SELECT COUNT(*) as c FROM users`);
   if ((existing?.c as number) > 0) return;
 
-  const email = process.env.ADMIN_SEED_EMAIL || "admin@canaveda.local";
-  const password = process.env.ADMIN_SEED_PASSWORD || "ChangeMeNow!123";
-  const name = process.env.ADMIN_SEED_NAME || "Super Admin";
+  const email = process.env.ADMIN_SEED_EMAIL;
+  const password = process.env.ADMIN_SEED_PASSWORD;
+  const name = process.env.ADMIN_SEED_NAME;
+  if (!email || !password || !name) {
+    throw new Error("ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD and ADMIN_SEED_NAME are required.");
+  }
   const hashed = hashPassword(password);
 
   await db.run(

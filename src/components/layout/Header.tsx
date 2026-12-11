@@ -6,26 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { X, Search, ArrowRight } from "lucide-react";
 
-const defaultNav = [
-  { label: "About", href: "/about" },
-  { label: "Natural Fibers", href: "/natural-fibers" },
-  { label: "Technology & IP", href: "/technology" },
-  { label: "Products", href: "/products" },
-  { label: "Applications", href: "/applications" },
-  { label: "R&D Lab", href: "/rd-lab" },
-  { label: "Commercialization", href: "/commercialization" },
-  { label: "News", href: "/news" },
-];
-
 // Only these four links appear in the desktop navbar.
 const NAVBAR_HREFS = ["/about", "/natural-fibers", "/technology", "/products"];
 
-export function Header({ navLinks }: { navLinks?: { label: string; href: string }[] }) {
-  const links = navLinks && navLinks.length ? navLinks : defaultNav;
-  const matched = NAVBAR_HREFS.map((href) => links.find((l) => l.href === href)).filter(
+export function Header({
+  navLinks,
+  content,
+}: {
+  navLinks: { label: string; href: string }[];
+  content: { brandName: string; ctaLabel: string; ctaHref: string; searchPlaceholder: string };
+}) {
+  const matched = NAVBAR_HREFS.map((href) => navLinks.find((l) => l.href === href)).filter(
     Boolean
   ) as { label: string; href: string }[];
-  const navbarLinks = matched.length === 4 ? matched : links.slice(0, 4);
+  const navbarLinks = matched.length === 4 ? matched : navLinks.slice(0, 4);
 
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -99,16 +93,16 @@ export function Header({ navLinks }: { navLinks?: { label: string; href: string 
       className={`site-header${scrolled ? " is-scrolled" : ""}`}
     >
       <div className="site-header__inner">
-        <Link href="/" className="brand" aria-label="Canaveda home">
+        <Link href="/" className="brand" aria-label={`${content.brandName} home`}>
           <Image
             src="/logo/canaveda-icon.png"
-            alt="Canaveda"
+            alt={content.brandName}
             width={320}
             height={320}
             className="brand__mark"
             priority
           />
-          <span className="brand__text">CANAVEDA</span>
+          <span className="brand__text">{content.brandName}</span>
         </Link>
 
         <nav className="nav-links" aria-label="Primary navigation">
@@ -135,8 +129,8 @@ export function Header({ navLinks }: { navLinks?: { label: string; href: string 
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
-          <Link href="/partnerships" className="btn-primary nav-cta">
-            Partner With Us <ArrowRight size={15} />
+          <Link href={content.ctaHref} className="btn-primary nav-cta">
+            {content.ctaLabel} <ArrowRight size={15} />
           </Link>
         </div>
       </div>
@@ -154,7 +148,7 @@ export function Header({ navLinks }: { navLinks?: { label: string; href: string 
               type="search"
               value={q}
               onChange={(event) => setQ(event.target.value)}
-              placeholder="Search products, technologies, fibers…"
+              placeholder={content.searchPlaceholder}
               aria-label="Search the site"
             />
             {q && (
@@ -175,9 +169,6 @@ export function Header({ navLinks }: { navLinks?: { label: string; href: string 
             Search
           </button>
         </form>
-        <p className="header-search__hint">
-          Search products, technologies and fibers · press Esc to close
-        </p>
       </div>
     </header>
   );

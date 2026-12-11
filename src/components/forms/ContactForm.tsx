@@ -2,9 +2,7 @@
 import { useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 
-const inquiryTypes = ["Product Inquiry", "Partnership", "Research Collaboration", "Media / Press", "General Inquiry", "Other"];
-
-export function ContactForm() {
+export function ContactForm({ types }: { types: string[] }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
@@ -38,12 +36,8 @@ export function ContactForm() {
       setMessage("Your inquiry was submitted and saved. We will get back to you soon.");
       formEl.reset();
     } catch (err: any) {
-      // fallback mailto
-      const subject = encodeURIComponent(`[${data.inquiryType}] ${data.subject || "Website Inquiry"} - ${data.fullName}`);
-      const body = encodeURIComponent(`Full Name: ${data.fullName}\nEmail: ${data.email}\nOrganization: ${data.organization || "-"}\nInquiry Type: ${data.inquiryType}\n\nMessage:\n${data.message}`);
-      window.location.href = `mailto:info@canaveda.com?subject=${subject}&body=${body}`;
       setStatus("error");
-      setMessage(err?.message || "Could not save to CMS; opened your email client as fallback.");
+      setMessage(err?.message || "Could not submit the inquiry. Please try again.");
     }
   };
 
@@ -70,7 +64,7 @@ export function ContactForm() {
           <label className="input-label" htmlFor="c-type">Inquiry Type *</label>
           <select id="c-type" name="inquiryType" className="input-field" defaultValue="">
             <option value="" disabled>Select an inquiry type</option>
-            {inquiryTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           {errors.inquiryType && <p className="mt-1 text-xs text-red-700">{errors.inquiryType}</p>}
         </div>
@@ -93,7 +87,7 @@ export function ContactForm() {
           <p>{message || "Inquiry submitted."}</p>
         </div>
       )}
-      {status === "error" && <p className="text-sm text-red-700">{message || "Something went wrong. Please email us directly at info@canaveda.com."}</p>}
+      {status === "error" && <p className="text-sm text-red-700">{message || "Something went wrong. Please try again."}</p>}
     </form>
   );
 }

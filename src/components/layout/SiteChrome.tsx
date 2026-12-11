@@ -12,11 +12,17 @@ export function SiteChrome({
   header,
   footer,
   site,
+  headerContent,
+  footerContent,
+  mobileNav,
   children,
 }: {
-  header?: NavLink[];
-  footer?: NavLink[];
-  site?: any;
+  header: NavLink[];
+  footer: NavLink[];
+  site: any;
+  headerContent: any;
+  footerContent: any;
+  mobileNav: { href: string; label: string; icon: string }[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || "";
@@ -28,10 +34,10 @@ export function SiteChrome({
 
   return (
     <>
-      <Header navLinks={header && header.length ? header : undefined} />
-      <MobileNav />
+      <Header navLinks={header} content={headerContent} />
+      <MobileNav tabs={mobileNav} />
       <main className="min-h-screen">{children}</main>
-      <Footer site={site} nav={footer && footer.length ? footer : undefined} />
+      <Footer site={site} nav={footer} content={footerContent} />
       <BackToTop />
     </>
   );

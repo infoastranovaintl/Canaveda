@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 
-const partnershipTypes = ["R&D Partnership", "Technology Licensing", "Joint Venture", "Product Development", "Research Partnership", "Manufacturing / Supply", "Investment / Development", "Other"];
-
-export function PartnershipForm() {
+export function PartnershipForm({ types }: { types: string[] }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
@@ -42,11 +40,8 @@ export function PartnershipForm() {
       setMessage("Your partnership inquiry was submitted and saved.");
       formEl.reset();
     } catch (err: any) {
-      const subject = encodeURIComponent(`[Partnership Inquiry] ${data.subject || data.partnershipType} - ${data.organization}`);
-      const body = encodeURIComponent(`Full Name: ${data.fullName}\nOrganization: ${data.organization}\nEmail: ${data.email}\nPhone: ${data.phone || "-"}\nCountry: ${data.country || "-"}\nPartnership Type: ${data.partnershipType}\n\nMessage:\n${data.message}`);
-      window.location.href = `mailto:info@canaveda.com?subject=${subject}&body=${body}`;
       setStatus("error");
-      setMessage(err?.message || "Could not save to CMS; opened your email client as fallback.");
+      setMessage(err?.message || "Could not submit the inquiry. Please try again.");
     }
   };
 
@@ -84,7 +79,7 @@ export function PartnershipForm() {
           <label className="input-label" htmlFor="p-type">Partnership Type *</label>
           <select id="p-type" name="partnershipType" className="input-field" defaultValue="">
             <option value="" disabled>Select a type</option>
-            {partnershipTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           {errors.partnershipType && <p className="mt-1 text-xs text-red-700">{errors.partnershipType}</p>}
         </div>
@@ -107,7 +102,7 @@ export function PartnershipForm() {
           <p>{message || "Inquiry submitted."}</p>
         </div>
       )}
-      {status === "error" && <p className="text-sm text-red-700">{message || "Something went wrong. Please email us directly at info@canaveda.com."}</p>}
+      {status === "error" && <p className="text-sm text-red-700">{message || "Something went wrong. Please try again."}</p>}
       <p className="text-xs text-ink/50">By submitting, you agree to be contacted by Canaveda regarding this inquiry. Submissions are stored securely in the CMS.</p>
     </form>
   );

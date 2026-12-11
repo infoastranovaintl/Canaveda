@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Leaf, FlaskConical, Package, type LucideIcon } from "lucide-react";
+import { contentIcons } from "@/lib/content-icons";
 
-const TABS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/natural-fibers", label: "Fibers", icon: Leaf },
-  { href: "/technology", label: "Technology", icon: FlaskConical },
-  { href: "/products", label: "Products", icon: Package },
-];
-
-export function MobileNav() {
+export function MobileNav({ tabs }: { tabs: { href: string; label: string; icon: string }[] }) {
   const pathname = usePathname() || "";
 
   const isActive = (href: string) =>
@@ -20,8 +13,8 @@ export function MobileNav() {
   return (
     <nav className="mobile-nav" aria-label="Mobile navigation">
       <div className="mobile-nav__track">
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
+        {tabs.map((tab) => {
+          const Icon = contentIcons[tab.icon];
           const active = isActive(tab.href);
           return (
             <Link

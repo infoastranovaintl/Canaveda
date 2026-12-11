@@ -1,10 +1,10 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 
 type Props = {
   title: string;
   description?: string;
-  image: string;
+  image?: string | null;
   primary?: { label: string; href: string };
   secondary?: { label: string; href: string };
   compact?: boolean;
@@ -13,7 +13,7 @@ type Props = {
 export function PageHero({ title, description, image, primary, secondary, compact }: Props) {
   return (
     <section className={`hero-media relative mx-auto mb-3 mt-3 flex w-[calc(100%-1rem)] max-w-[1520px] items-end overflow-hidden rounded-[1.75rem] bg-forest text-cream sm:rounded-[2.5rem] ${compact ? "min-h-[46vh]" : "min-h-[62vh]"}`}>
-      <Image src={image} alt={title} fill priority className="object-cover" sizes="100vw" />
+      {image && <Image src={image} alt={title} fill priority className="object-cover" sizes="100vw" />}
       <div className="absolute inset-0 bg-gradient-to-r from-forest/90 via-forest/65 to-forest/25" />
       <div className="absolute inset-0 bg-gradient-to-t from-forest/60 via-transparent to-forest/10" />
       <div className="relative container-shell py-16 md:py-24">
