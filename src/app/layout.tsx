@@ -13,10 +13,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteContent();
-  const base = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!base) throw new Error("NEXT_PUBLIC_SITE_URL is required.");
   return {
-    metadataBase: new URL(base),
+    metadataBase: new URL(site.url),
     title: { default: site.name, template: `%s | ${site.name}` },
     description: site.description,
     openGraph: {

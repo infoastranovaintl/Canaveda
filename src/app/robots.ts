@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
+import { getSiteContent } from "@/lib/cms/content";
 
-export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!base) throw new Error("NEXT_PUBLIC_SITE_URL is required.");
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await getSiteContent();
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: `${site.url}/sitemap.xml`,
   };
 }

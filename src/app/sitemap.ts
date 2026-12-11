@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { bootstrapCms } from "@/lib/cms/bootstrap";
 import { db } from "@/lib/cms/db";
+import { getSiteContent } from "@/lib/cms/content";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await bootstrapCms();
-  const base = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!base) throw new Error("NEXT_PUBLIC_SITE_URL is required.");
+  const site = await getSiteContent();
+  const base = site.url;
 
   const staticRoutes = [
     "",

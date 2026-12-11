@@ -9,6 +9,7 @@ export const seed: any = {
   settings: {
     site: {
       name: "CANAVEDA",
+      url: "https://canaveda.astranovaint.com",
       tagline: "Inspired by Nature, Made for Life.",
       description:
         "Canaveda is a natural-fiber research and development company creating next-generation materials, textiles, food ingredients and finished products from hemp and regenerative natural fibers including nettle, banana and linen.",
