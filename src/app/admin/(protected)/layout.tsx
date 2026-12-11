@@ -26,7 +26,7 @@ const nav = [
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  bootstrapCms();
+  await bootstrapCms();
   const session = await requireAdmin("dashboard");
   const items = nav.filter((n) => roleCan(session.user.role, n.key));
   return (

@@ -9,7 +9,7 @@ import { db } from "@/lib/cms/db";
 
 async function updateInquiryAction(formData: FormData) {
   "use server";
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("contacts");
   const id = String(formData.get("id")||"");
   const status = String(formData.get("status")||"new");
@@ -19,7 +19,7 @@ async function updateInquiryAction(formData: FormData) {
 }
 
 export default async function AdminInquiries() {
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("contacts");
   const items = (await listInquiries()) as any[];
   return <div className="space-y-5">

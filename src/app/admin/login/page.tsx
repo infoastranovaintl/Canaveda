@@ -7,7 +7,7 @@ import { bootstrapCms } from "@/lib/cms/bootstrap";
 export const metadata = { title: "Admin Login | Canaveda" };
 
 export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
-  bootstrapCms();
+  await bootstrapCms();
   const sp = await searchParams;
   const next = sp.next || "/admin";
   return (

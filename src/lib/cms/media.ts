@@ -5,6 +5,8 @@
 // Import: import { db, id, nowIso } from "@/lib/cms/db"
 // Import: import { uploadFile, deleteFile } from "@/lib/cms/storage"
 
+import { db, id, nowIso } from "./db";
+
 // Allowed file types
 const ALLOWED = new Map([
   ["image/jpeg", [".jpg", ".jpeg"]],
@@ -43,7 +45,7 @@ export async function listMedia(filters: { q?: string; category?: string; type?:
 
   if (filters.q) {
     where.push("(lower(title) LIKE ? OR lower(alt_text) LIKE ? OR lower(original_name) LIKE ? OR lower(tags) LIKE ?)");
-    const q = `%filters.q.toLowerCase()%`;
+    const q = `%${filters.q.toLowerCase()}%`;
     args.push(q, q, q, q);
   }
   if (filters.category) {
@@ -63,8 +65,12 @@ export async function listMedia(filters: { q?: string; category?: string; type?:
 
 // Get single media by ID
 export async function getMedia(idv: string) {
-  const { get } = await import("./db");
-  return await get(`SELECT m.*, (SELECT COUNT(*) FROM media_usages mu WHERE mu.media_id=m.id) as usage_count FROM media m WHERE m.id=${idv}`);
+  return await db.get(`SELECT m.*, (SELECT COUNT(*) FROM media_usages mu WHERE mu.media_id=m.id) as usage_count FROM media m WHERE m.id=?`, idv);
+}
+
+// Get all usages of a media item
+export async function getMediaUsage(mediaId: string) {
+  return await db.all(`SELECT * FROM media_usages WHERE media_id=?`, mediaId);
 }
 
 // Create media from File (upload + DB record)
@@ -130,7 +136,6 @@ function looksLikeImage(buf: Buffer, mime: string) {
 
 // Replace media file (update both blob and DB)
 export async function replaceMediaFile(mediaId: string, file: File, actorId?: string) {
-  const { getMedia } = await import("./db");
   const existing = await getMedia(mediaId);
   if (!existing) throw new Error("Media not found");
 
@@ -147,14 +152,14 @@ export async function replaceMediaFile(mediaId: string, file: File, actorId?: st
   const saved = await saveFileToBlob(file);
 
   // Delete old file from Vercel Blob
-  if (existing.storage_driver === "vercel-blob" && existing.storage_path) {
-    await deleteFileFromBlob(existing.storage_path);
+  if (existing.storage_driver === "vercel-blob" && existing.url) {
+    await deleteFileFromBlob(existing.url);
   }
 
   // Update media record in PostgreSQL
   await db.run(
     `UPDATE media SET file_name=?, original_name=?, mime_type=?, file_size=?, storage_driver=?, storage_path=?, url=?, updated_at=? WHERE id=?`,
-    saved.file_name, file.name, mime, saved.file_size, saved.pathname || "vercel-blob", saved.url || "", nowIso(), mediaId
+    saved.file_name, file.name, mime, saved.file_size, "vercel-blob", saved.pathname || "", saved.url || "", nowIso(), mediaId
   );
 
   return getMedia(mediaId);
@@ -162,7 +167,6 @@ export async function replaceMediaFile(mediaId: string, file: File, actorId?: st
 
 // Update media metadata (title, alt_text, etc.)
 export async function updateMediaMeta(mediaId: string, patch: Partial<{ title: string; alt_text: string; description: string; category: string; tags: string[] }>) {
-  const { getMedia, run } = await import("./db");
   const existing = await getMedia(mediaId);
   if (!existing) throw new Error("Media not found");
 
@@ -176,7 +180,7 @@ export async function updateMediaMeta(mediaId: string, patch: Partial<{ title: s
     id: mediaId,
   };
 
-  await run(
+  await db.run(
     `UPDATE media SET title=@title, alt_text=@alt_text, description=@description, category=@category, tags=@tags, updated_at=@updated_at WHERE id=@id`,
     next as any
   );
@@ -186,49 +190,49 @@ export async function updateMediaMeta(mediaId: string, patch: Partial<{ title: s
 
 // Delete media (from DB and storage)
 export async function deleteMedia(mediaId: string) {
-  const { getMedia, run } = await import("./db");
   const existing = await getMedia(mediaId);
   if (!existing) throw new Error("Media not found");
 
   // Check usages
-  const { all } = await import("./db");
-  const usage = (await all(`SELECT COUNT(*) as c FROM media_usages WHERE media_id=${mediaId}`))[0]?.c as number;
+  const usage = (await db.all(`SELECT COUNT(*) as c FROM media_usages WHERE media_id=?`, mediaId))[0]?.c as number;
   if (usage > 0) throw new Error(`Cannot delete image: it is currently used in ${usage} place(s). Reassign or remove usages first.`);
 
   // Delete from storage (Vercel Blob)
-  if (existing.storage_driver === "vercel-blob" && existing.storage_path) {
-    await deleteFileFromBlob(existing.storage_path);
+  if (existing.storage_driver === "vercel-blob" && existing.url) {
+    const { deleteFileFromBlob } = await import("./storage");
+    await deleteFileFromBlob(existing.url);
   }
 
   // Delete from PostgreSQL
-  await run(`DELETE FROM media WHERE id=${mediaId}`);
+  await db.run(`DELETE FROM media WHERE id=?`, mediaId);
 
   return { ok: true };
 }
 
 // Attach media usage (entity relationship)
 export async function attachMediaUsage(mediaId: string, entityType: string, entityId: string, field: string) {
-  const { run } = await import("./db");
-  await run(
-    `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, nowIso())`,
-    id("mus_"), mediaId, entityType, entityId, field
+  await db.run(
+    `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    id("mus_"), mediaId, entityType, entityId, field, nowIso()
   );
 }
 
 // Sync entity media usages (replaces original syncEntityMediaUsages)
 export async function syncEntityMediaUsages(entityType: string, entityId: string, fieldToMediaId: Record<string, string | null | undefined>) {
-  const { run } = await import("./db");
   const txFields = Object.keys(fieldToMediaId);
   // remove old for these fields
   for (const field of txFields) {
-    await run(`DELETE FROM media_usages WHERE entity_type=${entityType} AND entity_id=${entityId} AND field=${field}`);
+    await db.run(
+      `DELETE FROM media_usages WHERE entity_type=? AND entity_id=? AND field=?`,
+      entityType, entityId, field
+    );
   }
   // insert new
   for (const field of txFields) {
     const mediaId = fieldToMediaId[field];
     if (mediaId) {
-      await run(
-        `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, nowIso())`,
+      await db.run(
+        `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
         id("mus_"), mediaId, entityType, entityId, field, nowIso()
       );
     }
@@ -237,10 +241,9 @@ export async function syncEntityMediaUsages(entityType: string, entityId: string
 
 // Media stats
 export async function mediaStats() {
-  const { all } = await import("./db");
-  const total = (await all(`SELECT COUNT(*) as c FROM media`))[0]?.c as number;
-  const bytes = (await all(`SELECT COALESCE(SUM(file_size),0) as s FROM media`))[0]?.s as number;
-  const byType = await all(`SELECT mime_type, COUNT(*) as count FROM media GROUP BY mime_type`);
-  const recent = await all(`SELECT * FROM media ORDER BY created_at DESC LIMIT 8`);
+  const total = (await db.all(`SELECT COUNT(*) as c FROM media`))[0]?.c as number;
+  const bytes = (await db.all(`SELECT COALESCE(SUM(file_size),0) as s FROM media`))[0]?.s as number;
+  const byType = await db.all(`SELECT mime_type, COUNT(*) as count FROM media GROUP BY mime_type`);
+  const recent = await db.all(`SELECT * FROM media ORDER BY created_at DESC LIMIT 8`);
   return { total: total || 0, bytes: bytes || 0, byType, recent };
 }

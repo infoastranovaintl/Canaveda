@@ -3,7 +3,7 @@
 // Replaces: node:sqlite DatabaseSync queries
 // Keeps: same AdminRole type, same createUser/updateUser patterns
 
-import { db } from "./db";
+import { db, id, nowIso } from "./db";
 import { ensureDb } from "./schema";
 import { hashPassword, verifyPassword } from "./auth-crypto";
 
@@ -54,18 +54,14 @@ export async function updateUser(idv: string, patch: any) {
     await db`UPDATE users SET password_hash=${hashed}, updated_at=${nowIso()} WHERE id=${idv}`;
   }
 
-  // Update other fields
-  const updateData: any = { updated_at: nowIso() };
-  if (patch.name !== undefined) updateData.name = String(patch.name ?? u.name);
-  if (patch.role) updateData.role = patch.role;
-  if (patch.is_active !== undefined) updateData.is_active = patch.is_active ? 1 : 0;
+  const updatedAt = nowIso();
 
   const result = await db`
     UPDATE users SET
-      name = ${updateData.name},
-      role = ${updateData.role},
-      is_active = ${updateData.is_active},
-      updated_at = ${updateData.updated_at}
+      name = ${name},
+      role = ${role},
+      is_active = ${isActive},
+      updated_at = ${updatedAt}
     WHERE id = ${idv}
     RETURNING id, name, email, role, is_active, last_login_at
   `;

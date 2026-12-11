@@ -6,9 +6,9 @@ import { requireAdmin } from "@/lib/cms/auth";
 import { db } from "@/lib/cms/db";
 
 export default async function AdminActivity() {
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("activity-logs");
-  const logs = (await db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 200`)).all() as any[];
+  const logs = (await db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 200`).all()) as any[];
   return <div className="space-y-5">
     <div><p className="text-xs tracking-[0.2em] uppercase text-[#6b8f5e]">Audit</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#244a30]">Activity Logs</h1><p className="mt-1 text-sm text-stone-600">Recent admin/content actions.</p></div>
     <div className="bg-white border border-stone-200 overflow-x-auto">

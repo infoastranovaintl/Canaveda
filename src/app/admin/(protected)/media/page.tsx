@@ -6,7 +6,7 @@ import { bootstrapCms } from "@/lib/cms/bootstrap";
 import MediaLibraryClient from "@/components/admin/MediaLibraryClient";
 
 export default async function AdminMediaPage() {
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("media");
   return <MediaLibraryClient />;
 }

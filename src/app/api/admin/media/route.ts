@@ -8,16 +8,16 @@ import { listMedia, createMediaFromFile } from "@/lib/cms/media";
 import { logActivity } from "@/lib/cms/auth";
 
 export async function GET(req: NextRequest) {
-  bootstrapCms();
+  await bootstrapCms();
   const auth = await requireAdminApi("media");
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { searchParams } = new URL(req.url);
-  const items = listMedia({ q: searchParams.get("q") || undefined, category: searchParams.get("category") || undefined, type: searchParams.get("type") || undefined });
+  const items = await listMedia({ q: searchParams.get("q") || undefined, category: searchParams.get("category") || undefined, type: searchParams.get("type") || undefined });
   return NextResponse.json({ items });
 }
 
 export async function POST(req: NextRequest) {
-  bootstrapCms();
+  await bootstrapCms();
   const auth = await requireAdminApi("media");
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const form = await req.formData();
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       tags,
       uploaded_by: auth.session!.user.id,
     });
-    logActivity(auth.session!.user, "upload", "media", "media", (item as any).id, { name: (item as any).original_name });
+    await logActivity(auth.session!.user, "upload", "media", "media", (item as any).id, { name: (item as any).original_name });
     return NextResponse.json({ item });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Upload failed" }, { status: 400 });

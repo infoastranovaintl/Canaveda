@@ -9,7 +9,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const auth = await requireAdminApi("media");
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
-  const item = getMedia(id);
+  const item = await getMedia(id);
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ item });
 }
@@ -21,8 +21,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   const body = await req.json();
   try {
-    const item = updateMediaMeta(id, { title: body.title, alt_text: body.alt_text, description: body.description, category: body.category, tags: body.tags });
-    logActivity(auth.session!.user, "update", "media", "media", id, { title: (item as any).title });
+    const item = await updateMediaMeta(id, { title: body.title, alt_text: body.alt_text, description: body.description, category: body.category, tags: body.tags });
+    await logActivity(auth.session!.user, "update", "media", "media", id, { title: (item as any).title });
     return NextResponse.json({ item });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Update failed" }, { status: 400 });
@@ -35,8 +35,8 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
   try {
-    deleteMedia(id);
-    logActivity(auth.session!.user, "delete", "media", "media", id);
+    await deleteMedia(id);
+    await logActivity(auth.session!.user, "delete", "media", "media", id);
     return NextResponse.json({ ok: true });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Delete failed" }, { status: 400 });

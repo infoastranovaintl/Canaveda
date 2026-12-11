@@ -5,7 +5,7 @@ import { listProducts } from "@/lib/cms/repo";
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
-  bootstrapCms();
+  await bootstrapCms();
   const products = (await listProducts({ status: "published" })).map((p: any) => ({
     ...p,
     image: p.image_url || "https://images.unsplash.com/photo-1558171813-4c088753af8f?auto=format&fit=crop&w=1600&q=80",

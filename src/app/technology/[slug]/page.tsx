@@ -9,14 +9,14 @@ import { bootstrapCms } from "@/lib/cms/bootstrap";
 import { getTechnologyBySlug, listTechnologies } from "@/lib/cms/repo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  bootstrapCms();
-  const { slug } = await params; const t: any = getTechnologyBySlug(slug, true);
+  await bootstrapCms();
+  const { slug } = await params; const t: any = await getTechnologyBySlug(slug, true);
   return { title: t?.seo_title || t?.name || "Technology", description: t?.seo_description || t?.short_description };
 }
 
 export default async function TechDetail({ params }: { params: Promise<{ slug: string }> }) {
-  bootstrapCms();
-  const { slug } = await params; const t:any = getTechnologyBySlug(slug, true); if (!t) return notFound();
+  await bootstrapCms();
+  const { slug } = await params; const t:any = await getTechnologyBySlug(slug, true); if (!t) return notFound();
   const features = safe(t.features_json); const applications = safe(t.applications_json);
   const others = (await listTechnologies(true)).filter((x:any)=>x.slug!==t.slug).slice(0,3);
   return (<>

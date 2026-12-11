@@ -13,20 +13,20 @@ async function count(table: string, where = "") {
 }
 
 export default async function AdminDashboard() {
-  bootstrapCms();
+  await bootstrapCms();
   const { user } = await requireAdmin("dashboard");
   const stats = (await mediaStats()) as any;
   const cards = [
-    { label: "Published Products", value: count("products", "status='published'"), href: "/admin/products" },
-    { label: "News / Articles", value: count("news"), href: "/admin/news" },
+    { label: "Published Products", value: await count("products", "status='published'"), href: "/admin/products" },
+    { label: "News / Articles", value: await count("news"), href: "/admin/news" },
     { label: "Media Files", value: stats.total, href: "/admin/media" },
-    { label: "New Inquiries", value: count("inquiries", "status='new'"), href: "/admin/inquiries" },
-    { label: "Technologies", value: count("technologies"), href: "/admin/technologies" },
-    { label: "Fibers", value: count("fibers"), href: "/admin/fibers" },
+    { label: "New Inquiries", value: await count("inquiries", "status='new'"), href: "/admin/inquiries" },
+    { label: "Technologies", value: await count("technologies"), href: "/admin/technologies" },
+    { label: "Fibers", value: await count("fibers"), href: "/admin/fibers" },
   ];
   const recentMedia = stats.recent as any[];
-  const recentLogs = (await db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 8`)).all() as any[];
-  const recentInquiries = (await db.prepare(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 5`)).all() as any[];
+  const recentLogs = (await db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 8`).all()) as any[];
+  const recentInquiries = (await db.prepare(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 5`).all()) as any[];
 
   return (
     <div className="space-y-6">

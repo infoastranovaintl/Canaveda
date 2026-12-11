@@ -5,14 +5,18 @@
 // Keeps: same SQL query patterns, same return structures (adapted for async PostgreSQL)
 // Import: import { db, id, nowIso } from "@/lib/cms/db"
 
+import { db, id, nowIso } from "./db";
+
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
 
 export async function getSetting(key: string, fallback: any = null) {
-  const row = await db.get(`SELECT value_json FROM settings WHERE key=${key}`);
+  const row = await db.get(`SELECT value_json FROM settings WHERE key=?`, key);
   if (!row) return fallback;
-  try { return JSON.parse(row.value_json); } catch { return fallback; }
+  const value = row.value_json;
+  if (typeof value !== "string") return value ?? fallback;
+  try { return JSON.parse(value); } catch { return fallback; }
 }
 
 export async function setSetting(key: string, value: any) {
@@ -32,8 +36,8 @@ export async function getPageBySlug(slug: string) {
   const row = await db.get(`
     SELECT p.*, m.url as hero_image_url, m.alt_text as hero_image_alt, og.url as og_image_url
     FROM pages p LEFT JOIN media m ON m.id=p.hero_image_id LEFT JOIN media og ON og.id=p.og_image_id
-    WHERE p.slug=${slug}
-  `);
+    WHERE p.slug=?
+  `, slug);
   return row as any;
 }
 
@@ -41,8 +45,8 @@ export async function getPublishedPageBySlug(slug: string) {
   const row = await db.get(`
     SELECT p.*, m.url as hero_image_url, m.alt_text as hero_image_alt, og.url as og_image_url
     FROM pages p LEFT JOIN media m ON m.id=p.hero_image_id LEFT JOIN media og ON og.id=p.og_image_id
-    WHERE p.slug=${slug} AND p.status='published'
-  `);
+    WHERE p.slug=? AND p.status='published'
+  `, slug);
   return row as any;
 }
 
@@ -88,9 +92,10 @@ export async function updatePage(idv: string, patch: any) {
 
 export async function listProducts(opts: { status?: string; category?: string; featured?: boolean } = {}) {
   const where: string[] = [];
-  if (opts.status) { where.push("p.status=?"); }
-  if (opts.category) { where.push("p.category=?"); }
-  if (opts.featured) { where.push("p.featured=1"); }
+  const params: any[] = [];
+  if (opts.status) { where.push("p.status=?"); params.push(opts.status); }
+  if (opts.category) { where.push("p.category=?"); params.push(opts.category); }
+  if (opts.featured) { where.push("p.featured=?"); params.push(1); }
 
   const whereClause = where.length ? `WHERE ${where.join(" AND ")}` : "";
   return await db.all(`
@@ -98,7 +103,7 @@ export async function listProducts(opts: { status?: string; category?: string; f
     FROM products p LEFT JOIN media m ON m.id=p.featured_image_id
     ${whereClause}
     ORDER BY p.sort_order, p.created_at DESC
-  `) as any[];
+  `, ...params) as any[];
 }
 
 export async function getProductBySlug(slug: string, publishedOnly = false) {
@@ -106,8 +111,8 @@ export async function getProductBySlug(slug: string, publishedOnly = false) {
   return await db.get(`
     SELECT p.*, m.url as image_url, m.alt_text as image_alt
     FROM products p LEFT JOIN media m ON m.id=p.featured_image_id
-    WHERE p.slug=${slug} ${where}
-  `) as any;
+    WHERE p.slug=? ${where}
+  `, slug) as any;
 }
 
 // ---------------------------------------------------------------------------
@@ -129,8 +134,8 @@ export async function getTechnologyBySlug(slug: string, publishedOnly = false) {
   return await db.get(`
     SELECT t.*, m.url as image_url, m.alt_text as image_alt
     FROM technologies t LEFT JOIN media m ON m.id=t.featured_image_id
-    WHERE t.slug=${slug} ${where}
-  `) as any;
+    WHERE t.slug=? ${where}
+  `, slug) as any;
 }
 
 // ---------------------------------------------------------------------------
@@ -152,8 +157,8 @@ export async function getFiberBySlug(slug: string, publishedOnly = false) {
   return await db.get(`
     SELECT f.*, m.url as image_url, m.alt_text as image_alt
     FROM fibers f LEFT JOIN media m ON m.id=f.featured_image_id
-    WHERE f.slug=${slug} ${where}
-  `) as any;
+    WHERE f.slug=? ${where}
+  `, slug) as any;
 }
 
 // ---------------------------------------------------------------------------
@@ -199,8 +204,8 @@ export async function getNewsBySlug(slug: string, publishedOnly = false) {
   return await db.get(`
     SELECT n.*, m.url as image_url, m.alt_text as image_alt
     FROM news n LEFT JOIN media m ON m.id=n.featured_image_id
-    WHERE n.slug=${slug} ${where}
-  `) as any;
+    WHERE n.slug=? ${where}
+  `, slug) as any;
 }
 
 // ---------------------------------------------------------------------------
@@ -208,13 +213,13 @@ export async function getNewsBySlug(slug: string, publishedOnly = false) {
 // ---------------------------------------------------------------------------
 
 export async function listTeam(visibleOnly = false) {
-  const where = visibleOnly ? `WHERE t.is_visible=1` : "";
+  const where = visibleOnly ? `WHERE t.is_visible=?` : "";
   return await db.all(`
     SELECT t.*, m.url as image_url
     FROM team_members t LEFT JOIN media m ON m.id=t.image_id
     ${where}
     ORDER BY t.sort_order, t.name
-  `) as any[];
+  `, ...(visibleOnly ? [1] : [])) as any[];
 }
 
 // ---------------------------------------------------------------------------
@@ -230,7 +235,7 @@ export async function createInquiry(data: any) {
   const now = nowIso();
   await db.run(`
     INSERT INTO inquiries (id, type, full_name, email, organization, phone, country, inquiry_type, subject, message, status, internal_notes, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [idv, data.type, data.full_name, data.email, data.organization || '', data.phone || '', data.country || '', data.inquiry_type || '', data.subject || '', data.message, 'new', '', now, now]
   );
   return idv;
@@ -247,7 +252,7 @@ export async function listMedia(filters: { q?: string; category?: string; type?:
   const args: any[] = [];
   if (filters.q) {
     where.push("(lower(title) LIKE ? OR lower(alt_text) LIKE ? OR lower(original_name) LIKE ? OR lower(tags) LIKE ?)");
-    const q = `%filters.q.toLowerCase()%`;
+    const q = `%${filters.q.toLowerCase()}%`;
     args.push(q, q, q, q);
   }
   if (filters.category) { where.push("category=?"); args.push(filters.category); }
@@ -263,18 +268,20 @@ export async function listMedia(filters: { q?: string; category?: string; type?:
 // ---------------------------------------------------------------------------
 
 export async function syncEntityMediaUsages(entityType: string, entityId: string, fieldToMediaId: Record<string, string | null | undefined>) {
-  const { run } = await import("./db");
   const txFields = Object.keys(fieldToMediaId);
   // remove old for these fields
   for (const field of txFields) {
-    await run(`DELETE FROM media_usages WHERE entity_type=${entityType} AND entity_id=${entityId} AND field=${field}`);
+    await db.run(
+      `DELETE FROM media_usages WHERE entity_type=? AND entity_id=? AND field=?`,
+      entityType, entityId, field
+    );
   }
   // insert new
   for (const field of txFields) {
     const mediaId = fieldToMediaId[field];
     if (mediaId) {
-      await run(
-        `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, nowIso())`,
+      await db.run(
+        `INSERT OR IGNORE INTO media_usages (id, media_id, entity_type, entity_id, field, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
         id("mus_"), mediaId, entityType, entityId, field, nowIso()
       );
     }

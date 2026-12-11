@@ -8,9 +8,9 @@ import { revalidatePath } from "next/cache";
 
 async function saveSettings(formData: FormData) {
   "use server";
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("settings");
-  const site = getSetting("site", {} as any);
+  const site = await getSetting("site", {} as any);
   const next = {
     ...site,
     name: String(formData.get("name")||site.name||"Canaveda"),
@@ -20,14 +20,14 @@ async function saveSettings(formData: FormData) {
     phone: String(formData.get("phone")||site.phone||""),
     address: String(formData.get("address")||site.address||""),
   };
-  setSetting("site", next);
+  await setSetting("site", next);
   revalidatePath("/");
 }
 
 export default async function AdminSettings() {
-  bootstrapCms();
+  await bootstrapCms();
   await requireAdmin("settings");
-  const site = getSetting("site", {name:"Canaveda",tagline:"",description:"",email:"",phone:"",address:""} as any);
+  const site = await getSetting("site", {name:"Canaveda",tagline:"",description:"",email:"",phone:"",address:""} as any);
   return <div className="space-y-5 max-w-3xl">
     <div><p className="text-xs tracking-[0.2em] uppercase text-[#6b8f5e]">Settings</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#244a30]">Site Settings</h1><p className="mt-1 text-sm text-stone-600">Core company/site details used by public pages.</p></div>
     <form action={saveSettings} className="bg-white border border-stone-200 p-4 space-y-4">
@@ -43,7 +43,7 @@ export default async function AdminSettings() {
     </form>
     <div className="bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
       <p className="font-medium">Storage / security note</p>
-      <p className="mt-1">This dev build uses local persistent storage (`data/canaveda.db`, `data/uploads/`) and DB-backed sessions. For production, configure S3-compatible storage and a strong `AUTH_SECRET`.</p>
+      <p className="mt-1">This deployment stores content in Neon PostgreSQL and media in Vercel Blob. Ensure `DATABASE_URL` and `VERCEL_BLOB_TOKEN` are set in your Vercel project environment variables, along with a strong `AUTH_SECRET`.</p>
     </div>
   </div>;
 }

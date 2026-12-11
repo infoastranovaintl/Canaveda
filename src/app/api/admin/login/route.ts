@@ -8,17 +8,17 @@ function seeOther(location: string) {
 }
 
 export async function POST(req: Request) {
-  bootstrapCms();
+  await bootstrapCms();
   const form = await req.formData();
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
   const next = String(form.get("next") || "/admin");
-  const user = authenticate(email, password);
+  const user = await authenticate(email, password);
   if (!user) {
     return seeOther(`/admin/login?error=1&next=${encodeURIComponent(next)}`);
   }
-  const session = createUserSession(user.id);
+  const session = await createUserSession(user.id);
   await setSessionCookie(session.token, session.expires);
-  logActivity({ id: user.id, name: user.name }, "login", "auth", "user", user.id, { email: user.email });
+  await logActivity({ id: user.id, name: user.name }, "login", "auth", "user", user.id, { email: user.email });
   return seeOther(next.startsWith("/admin") ? next : "/admin");
 }

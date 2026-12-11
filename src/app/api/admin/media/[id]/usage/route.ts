@@ -9,9 +9,9 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const auth = await requireAdminApi("media");
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
-  const media = getMedia(id);
+  const media = await getMedia(id);
   if (!media) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const usage = getMediaUsage(id);
+  const usage = await getMediaUsage(id);
   return NextResponse.json({ usage, count: usage.length });
 }
 

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/shared/Reveal";
 export const runtime = "nodejs"; export const dynamic = "force-dynamic";
 export const metadata = { title: "Technology & IP" };
 export default async function TechnologyPage() {
-  bootstrapCms();
+  await bootstrapCms();
   const technologies = (await listTechnologies(true)).map((t:any)=>({...t,image:t.image_url,short:t.short_description,features:t.features_json}));
   return (<><PageHero title="Building Intellectual Property From Nature." description="Canaveda develops material technologies and know-how across textiles, biomaterials, composites and food ingredients - creating a platform designed for licensing, partnership and scale." image="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1800&q=80" />
     <section className="section-pad bg-offwhite"><div className="container-shell">

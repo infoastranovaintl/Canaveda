@@ -41,11 +41,12 @@ export async function getSession() {
   const row = await db.get(
     `SELECT s.id as session_id, s.expires_at, u.id, u.name, u.email, u.role, u.is_active, u.last_login_at
      FROM sessions s JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = ${tokenHash} AND s.revoked_at IS NULL`
+     WHERE s.token_hash = ? AND s.revoked_at IS NULL`,
+    tokenHash
   );
 
   if (!row) return null;
-  if (row.is_active !== 1) return null;
+  if (row.is_active === false || Number(row.is_active) === 0) return null;
   if (new Date(row.expires_at).getTime() < Date.now()) return null;
 
   return {
@@ -78,7 +79,7 @@ export async function requireAdminApi(action = "dashboard") {
 }
 
 // Create a new session token
-export function createUserSession(userId: string, ip?: string, ua?: string) {
+export async function createUserSession(userId: string, ip?: string, ua?: string) {
   const token = createSessionToken();
   const tokenHash = hashToken(token);
   const expires = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
@@ -128,8 +129,8 @@ export async function clearSessionCookie() {
 
 // Authenticate user (email + password)
 export async function authenticate(email: string, password: string) {
-  const user = await db.get(`SELECT * FROM users WHERE lower(email)=lower(${email})`);
-  if (!user || user.is_active !== 1) return null;
+  const user = await db.get(`SELECT * FROM users WHERE lower(email)=lower(?)`, email);
+  if (!user || user.is_active === false || Number(user.is_active) === 0) return null;
   if (!verifyPassword(password, user.password_hash)) return null;
   return user as any;
 }
@@ -153,7 +154,7 @@ export async function ensureSeedAdmin() {
 }
 
 // Log activity (PostgreSQL)
-export function logActivity(actor: { id: string; name: string } | null, action: string, module: string, entityType = "", entityId = "", metadata: any = {}) {
+export async function logActivity(actor: { id: string; name: string } | null, action: string, module: string, entityType = "", entityId = "", metadata: any = {}) {
   const actorId = actor?.id || null;
   const actorName = actor?.name || "system";
   await db.run(

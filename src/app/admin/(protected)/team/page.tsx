@@ -5,7 +5,7 @@ import { listMedia } from "@/lib/cms/media";
 import EntityAdminClient from "@/components/admin/EntityAdminClient";
 export const runtime = "nodejs";
 export default async function TeamAdmin() {
-  bootstrapCms(); await requireAdmin("team");
+  await bootstrapCms(); await requireAdmin("team");
   const items = (await listEntity("team")) as any[]; const media = (await listMedia({})).map((m:any)=>({id:m.id,title:m.title,url:m.url,alt_text:m.alt_text}));
   return <EntityAdminClient entity="team" title="Team" description="Manage team members shown on About page." items={items as any} media={media as any} publicHref="/about" fields={[
     {key:"name",label:"Name"},{key:"position",label:"Position"},{key:"bio",label:"Bio",type:"textarea"},

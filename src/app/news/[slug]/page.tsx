@@ -9,14 +9,14 @@ import { bootstrapCms } from "@/lib/cms/bootstrap";
 import { getNewsBySlug, listNews } from "@/lib/cms/repo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  bootstrapCms();
-  const { slug } = await params; const a: any = getNewsBySlug(slug, true);
+  await bootstrapCms();
+  const { slug } = await params; const a: any = await getNewsBySlug(slug, true);
   return { title: a?.seo_title || a?.title || "Article", description: a?.seo_description || a?.excerpt };
 }
 
 export default async function ArticleDetail({ params }: { params: Promise<{ slug: string }> }) {
-  bootstrapCms();
-  const { slug } = await params; const a:any = getNewsBySlug(slug, true); if (!a) return notFound();
+  await bootstrapCms();
+  const { slug } = await params; const a:any = await getNewsBySlug(slug, true); if (!a) return notFound();
   const content = safe(a.content_json);
   const related = (await listNews(true)).filter((x:any)=>x.slug!==a.slug).slice(0,3);
   return (<>

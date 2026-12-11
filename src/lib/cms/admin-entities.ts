@@ -17,16 +17,44 @@ export type EntityConfig = {
   mediaFields: string[]; // columns that hold media ids
   jsonFields?: string[];
   boolFields?: string[];
+  columns: string[]; // writable table columns (excludes joined/computed fields)
 };
 
 export const entityConfigs: Record<string, EntityConfig> = {
-  fibers: { table: "fibers", type: "fiber", mediaFields: ["featured_image_id"], jsonFields: ["gallery_json", "properties_json", "applications_json", "related_products_json"], boolFields: [] },
-  technologies: { table: "technologies", type: "technology", mediaFields: ["featured_image_id"], jsonFields: ["gallery_json", "features_json", "applications_json", "related_products_json", "related_research_json"], boolFields: [] },
-  applications: { table: "applications", type: "application", mediaFields: ["featured_image_id"], jsonFields: ["materials_json", "related_tech_json", "uses_json"], boolFields: [] },
-  news: { table: "news", type: "news", mediaFields: ["featured_image_id", "og_image_id"], jsonFields: ["content_json", "gallery_json", "tags_json"], boolFields: [] },
-  team: { table: "team_members", type: "team_member", mediaFields: ["image_id"], jsonFields: ["social_json"], boolFields: ["is_visible"] },
-  menus: { table: "menus", type: "menu", mediaFields: [], jsonFields: [], boolFields: ["is_enabled"] },
-  research: { table: "research_projects", type: "research_project", mediaFields: ["featured_image_id"], jsonFields: ["related_fibers_json", "related_technologies_json", "related_products_json"], boolFields: [] },
+  fibers: {
+    table: "fibers", type: "fiber", mediaFields: ["featured_image_id"],
+    jsonFields: ["gallery_json", "properties_json", "applications_json", "related_products_json"], boolFields: [],
+    columns: ["id", "name", "slug", "short_description", "description", "featured_image_id", "gallery_json", "properties_json", "applications_json", "processing_info", "related_products_json", "seo_title", "seo_description", "sort_order", "status", "created_at", "updated_at"],
+  },
+  technologies: {
+    table: "technologies", type: "technology", mediaFields: ["featured_image_id"],
+    jsonFields: ["gallery_json", "features_json", "applications_json", "related_products_json", "related_research_json"], boolFields: [],
+    columns: ["id", "name", "slug", "short_description", "description", "featured_image_id", "gallery_json", "features_json", "applications_json", "research_info", "development_stage", "related_products_json", "related_research_json", "seo_title", "seo_description", "sort_order", "status", "created_at", "updated_at"],
+  },
+  applications: {
+    table: "applications", type: "application", mediaFields: ["featured_image_id"],
+    jsonFields: ["materials_json", "related_tech_json", "uses_json"], boolFields: [],
+    columns: ["id", "name", "slug", "description", "featured_image_id", "materials_json", "related_tech_json", "uses_json", "sort_order", "status", "created_at", "updated_at"],
+  },
+  news: {
+    table: "news", type: "news", mediaFields: ["featured_image_id", "og_image_id"],
+    jsonFields: ["content_json", "gallery_json", "tags_json"], boolFields: [],
+    columns: ["id", "title", "slug", "excerpt", "content_json", "featured_image_id", "gallery_json", "category", "tags_json", "author", "published_at", "seo_title", "seo_description", "og_image_id", "status", "created_at", "updated_at"],
+  },
+  team: {
+    table: "team_members", type: "team_member", mediaFields: ["image_id"],
+    jsonFields: ["social_json"], boolFields: ["is_visible"],
+    columns: ["id", "name", "position", "bio", "image_id", "social_json", "sort_order", "is_visible", "created_at", "updated_at"],
+  },
+  menus: {
+    table: "menus", type: "menu", mediaFields: [], jsonFields: [], boolFields: ["is_enabled"],
+    columns: ["id", "location", "label", "url", "sort_order", "is_enabled"],
+  },
+  research: {
+    table: "research_projects", type: "research_project", mediaFields: ["featured_image_id"],
+    jsonFields: ["related_fibers_json", "related_technologies_json", "related_products_json"], boolFields: [],
+    columns: ["id", "title", "slug", "description", "featured_image_id", "development_stage", "related_fibers_json", "related_technologies_json", "related_products_json", "status", "sort_order", "created_at", "updated_at"],
+  },
 };
 
 // List entity items with featured image URLs
@@ -54,7 +82,7 @@ export async function getEntity(name: string, idv: string) {
   ensureDb();
   const cfg = entityConfigs[name];
   if (!cfg) throw new Error("Unknown entity");
-  return await db.get(`SELECT * FROM ${cfg.table} WHERE id=${idv}`);
+  return await db.get(`SELECT * FROM ${cfg.table} WHERE id=?`, idv);
 }
 
 // Upsert entity (create or update)
@@ -83,6 +111,12 @@ export async function upsertEntity(name: string, payload: any) {
     if (f in row) row[f] = row[f] ? 1 : 0;
   }
 
+  // Normalize empty timestamp fields (avoid "" being inserted into a
+  // PostgreSQL timestamp column when the form leaves a date blank).
+  for (const f of cfg.columns) {
+    if (f.endsWith("_at") && row[f] === "") row[f] = null;
+  }
+
   // Status default
   if (cfg.table === "menus" && !row.status) row.status = "draft";
 
@@ -103,7 +137,9 @@ export async function upsertEntity(name: string, payload: any) {
   }
 
   // For non-menus: dynamic column INSERT/UPDATE
-  const cols = Object.keys(row).filter(k => /* hasColumn check */ true);
+  // Only include columns that actually exist in the target table (drops
+  // joined fields such as image_url that come back from listEntity()).
+  const cols = Object.keys(row).filter(k => cfg.columns.includes(k));
 
   if (isNew) {
     const placeholders = cols.map(c => `@${c}`).join(",");
@@ -126,7 +162,7 @@ export async function upsertEntity(name: string, payload: any) {
   // Sync media usages — build usage map from mediaFields
   const usage: Record<string, string | null> = {};
   for (const f of cfg.mediaFields) usage[f.replace(/_id$/, "")] = row[f] || null;
-  if (Object.keys(usage).length) syncEntityMediaUsages(cfg.type, row.id, usage);
+  if (Object.keys(usage).length) await syncEntityMediaUsages(cfg.type, row.id, usage);
 
   return getEntity(name, row.id);
 }
@@ -138,22 +174,8 @@ export async function deleteEntity(name: string, idv: string) {
   if (!cfg) throw new Error("Unknown entity");
 
   // Detach usages first
-  await db.run(`DELETE FROM media_usages WHERE entity_type=${cfg.type} AND entity_id=${idv}`);
-  await db.run(`DELETE FROM ${cfg.table} WHERE id=${idv}`);
+  await db.run(`DELETE FROM media_usages WHERE entity_type=? AND entity_id=?`, cfg.type, idv);
+  await db.run(`DELETE FROM ${cfg.table} WHERE id=?`, idv);
 
   return { ok: true };
-}
-
-// Helper: check if column exists (cached)
-const colCache = new Map<string, Set<string>>();
-function hasColumn(table: string, col: string) {
-  let set = colCache.get(table);
-  if (!set) {
-    // In Prisma/drizzle world, we know the schema from migrations
-    // For raw SQL, we'd PRAGMA table_info
-    // Here we assume columns exist based on schema migration
-    set = new Set(); // placeholder — always return true for known schema
-    colCache.set(table, set);
-  }
-  return set.has(col);
 }

@@ -7,7 +7,7 @@ import { createInquiry } from "@/lib/cms/repo";
 import { logActivity } from "@/lib/cms/auth";
 
 export async function POST(req: Request) {
-  bootstrapCms();
+  await bootstrapCms();
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   const full_name = String(body.full_name || "").trim();
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     subject: String(body.subject || "").trim(),
     message,
   });
-  logActivity(null, "submit", "inquiries", "inquiry", idv, { type, email });
+  await logActivity(null, "submit", "inquiries", "inquiry", idv, { type, email });
   return NextResponse.json({ ok: true, id: idv });
 }
 

@@ -8,12 +8,12 @@ import { syncEntityMediaUsages } from "@/lib/cms/media";
 function now(){ return new Date().toISOString(); }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  bootstrapCms();
+  await bootstrapCms();
   const auth = await requireAdminApi("pages");
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
   const body = await req.json();
-  const prev = (await db.prepare(`SELECT * FROM pages WHERE id=?`)).get(id) as any;
+  const prev = (await db.prepare(`SELECT * FROM pages WHERE id=?`).get(id)) as any;
   if (!prev) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const next = {
     id,
@@ -29,8 +29,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     updated_at: now(),
   };
   await db.prepare(`UPDATE pages SET title=@title, subtitle=@subtitle, hero_heading=@hero_heading, hero_description=@hero_description, hero_image_id=@hero_image_id, seo_title=@seo_title, seo_description=@seo_description, og_image_id=@og_image_id, status=@status, updated_at=@updated_at WHERE id=@id`).run(next);
-  syncEntityMediaUsages("page", id, { hero_image: next.hero_image_id || null, og_image: next.og_image_id || null });
-  logActivity(auth.session!.user, "update", "pages", "page", id, { slug: prev.slug });
+  await syncEntityMediaUsages("page", id, { hero_image: next.hero_image_id || null, og_image: next.og_image_id || null });
+  await logActivity(auth.session!.user, "update", "pages", "page", id, { slug: prev.slug });
   return NextResponse.json({ ok: true, item: next });
 }
 

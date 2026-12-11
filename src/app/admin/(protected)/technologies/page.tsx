@@ -5,7 +5,7 @@ import { listMedia } from "@/lib/cms/media";
 import EntityAdminClient from "@/components/admin/EntityAdminClient";
 export const runtime = "nodejs";
 export default async function TechAdmin() {
-  bootstrapCms(); await requireAdmin("technologies");
+  await bootstrapCms(); await requireAdmin("technologies");
   const items = (await listEntity("technologies")) as any[]; const media = (await listMedia({})).map((m:any)=>({id:m.id,title:m.title,url:m.url,alt_text:m.alt_text}));
   return <EntityAdminClient entity="technologies" title="Technologies" description="Manage technology/IP entries." items={items as any} media={media as any} publicHref="/technology/{slug}" fields={[
     {key:"name",label:"Name"},{key:"slug",label:"Slug"},{key:"status",label:"Status",type:"select",options:["published","draft"]},

@@ -21,9 +21,9 @@ const pillars = [
   { icon: Recycle, title: "Sustainable Innovation", desc: "Designing materials that balance performance with environmental responsibility." },
 ];
 
-export async function Home() {
-  bootstrapCms();
-  const home = getSetting<any>("homepage", {});
+export default async function HomePage() {
+  await bootstrapCms();
+  const home = (await getSetting("homepage", {} as any)) || {};
   const products = (await listProducts({ status: "published", featured: true })).slice(0,4).map((p:any)=>({...p, image:p.image_url, short:p.short_description, applications: safeArr(p.applications_json)}));
   const technologies = (await listTechnologies(true)).slice(0,3).map((t:any)=>({...t, image:t.image_url, short:t.short_description}));
   const fibers = (await listFibers(true));

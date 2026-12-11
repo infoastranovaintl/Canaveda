@@ -9,18 +9,18 @@ import { bootstrapCms } from "@/lib/cms/bootstrap";
 import { getProductBySlug, listProducts } from "@/lib/cms/repo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  bootstrapCms();
-  const { slug } = await params; const p: any = getProductBySlug(slug, true);
+  await bootstrapCms();
+  const { slug } = await params; const p: any = await getProductBySlug(slug, true);
   return { title: p?.seo_title || p?.name || "Product", description: p?.seo_description || p?.short_description };
 }
 
 export default async function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
-  bootstrapCms();
+  await bootstrapCms();
   const { slug } = await params;
-  const p: any = getProductBySlug(slug, true);
+  const p: any = await getProductBySlug(slug, true);
   if (!p) return notFound();
   const applications = safe(p.applications_json);
-  const related = listProducts({ status: "published" }).filter((x:any)=>x.category===p.category && x.slug!==p.slug).slice(0,3);
+  const related = (await listProducts({ status: "published" })).filter((x:any)=>x.category===p.category && x.slug!==p.slug).slice(0,3);
   return (
     <>
       <section className="bg-forest text-cream py-16 md:py-24"><div className="container-shell">

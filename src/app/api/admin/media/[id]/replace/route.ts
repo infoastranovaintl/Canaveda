@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!(file instanceof File)) return NextResponse.json({ error: "File is required" }, { status: 400 });
   try {
     const item = await replaceMediaFile(id, file, auth.session!.user.id);
-    logActivity(auth.session!.user, "replace", "media", "media", id, { name: file.name });
+    await logActivity(auth.session!.user, "replace", "media", "media", id, { name: file.name });
     return NextResponse.json({ item });
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Replace failed" }, { status: 400 });

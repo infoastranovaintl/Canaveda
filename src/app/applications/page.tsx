@@ -7,7 +7,7 @@ import Link from "next/link";
 export const runtime = "nodejs"; export const dynamic = "force-dynamic";
 export const metadata = { title: "Applications" };
 export default async function ApplicationsPage() {
-  bootstrapCms();
+  await bootstrapCms();
   const apps = (await listApplications(true)); const tech = (await listTechnologies(true));
   return (<><PageHero title="Natural Fibers. Engineered for Industry." description="Canaveda platforms serve diverse industries with natural-fiber materials, textiles and ingredients designed for real-world performance." image="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=80" />
     <section className="section-pad bg-offwhite"><div className="container-shell space-y-16">

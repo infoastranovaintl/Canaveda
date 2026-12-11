@@ -5,7 +5,7 @@ import { listMedia } from "@/lib/cms/media";
 import EntityAdminClient from "@/components/admin/EntityAdminClient";
 export const runtime = "nodejs";
 export default async function NewsAdmin() {
-  bootstrapCms(); await requireAdmin("news");
+  await bootstrapCms(); await requireAdmin("news");
   const items = (await listEntity("news")) as any[]; const media = (await listMedia({})).map((m:any)=>({id:m.id,title:m.title,url:m.url,alt_text:m.alt_text}));
   return <EntityAdminClient entity="news" title="News & Articles" description="Manage news/research posts." items={items as any} media={media as any} publicHref="/news/{slug}" fields={[
     {key:"title",label:"Title"},{key:"slug",label:"Slug"},{key:"status",label:"Status",type:"select",options:["draft","published"]},
