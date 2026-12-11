@@ -130,7 +130,7 @@ export async function listTechnologies(publishedOnly = false) {
 }
 
 export async function getTechnologyBySlug(slug: string, publishedOnly = false) {
-  const where = publishedOnly ? `WHERE t.status='published'` : "";
+  const where = publishedOnly ? `AND t.status='published'` : "";
   return await db.get(`
     SELECT t.*, m.url as image_url, m.alt_text as image_alt
     FROM technologies t LEFT JOIN media m ON m.id=t.featured_image_id
@@ -153,7 +153,7 @@ export async function listFibers(publishedOnly = false) {
 }
 
 export async function getFiberBySlug(slug: string, publishedOnly = false) {
-  const where = publishedOnly ? `WHERE f.status='published'` : "";
+  const where = publishedOnly ? `AND f.status='published'` : "";
   return await db.get(`
     SELECT f.*, m.url as image_url, m.alt_text as image_alt
     FROM fibers f LEFT JOIN media m ON m.id=f.featured_image_id
@@ -200,7 +200,7 @@ export async function listNews(publishedOnly = false) {
 }
 
 export async function getNewsBySlug(slug: string, publishedOnly = false) {
-  const where = publishedOnly ? `WHERE n.status='published'` : "";
+  const where = publishedOnly ? `AND n.status='published'` : "";
   return await db.get(`
     SELECT n.*, m.url as image_url, m.alt_text as image_alt
     FROM news n LEFT JOIN media m ON m.id=n.featured_image_id

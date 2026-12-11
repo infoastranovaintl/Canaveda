@@ -1,15 +1,12 @@
 ﻿// Schema module: Neon PostgreSQL only
-// Table creation is handled by migration scripts, not runtime initialization.
-// This module preserves the ensureDb() API for compatibility but is a no-op
-// since tables are created during initial setup via migration scripts.
+// Table creation happens lazily on first database access (see db.ts) using the
+// idempotent DDL in schema-sql.ts. This module preserves the ensureDb() API for
+// existing call sites.
 
 export const runtime = "nodejs";
 
-let inited = false;
-export function ensureDb() {
-  // No-op: tables are created by migration scripts during initial setup.
-  // Previously this used db.exec() (SQLite syntax), which is not compatible
-  // with drizzle-orm/neon-http PostgreSQL driver.
-  if (inited) return;
-  inited = true;
+import { ensureSchema } from "./db";
+
+export function ensureDb(): Promise<void> {
+  return ensureSchema();
 }

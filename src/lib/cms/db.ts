@@ -11,6 +11,7 @@
 
 import { neon } from "@neondatabase/serverless";
 import { randomBytes, createHash } from "node:crypto";
+import { SCHEMA_STATEMENTS } from "./schema-sql";
 
 // Create the Neon client lazily so that a missing DATABASE_URL does not crash
 // module evaluation (e.g. during `next build`) before a query is attempted.
@@ -30,6 +31,43 @@ function getClient(): any {
   }
   sqlClientCache = neon(databaseUrl);
   return sqlClientCache;
+}
+
+// Create the CMS tables on first use. Every statement is idempotent, so this is
+// safe to run on every cold start (and across concurrent serverless instances).
+let schemaPromise: Promise<void> | null = null;
+
+function isIgnorableSchemaError(error: any) {
+  const message = String(error?.message || error || "").toLowerCase();
+  return (
+    message.includes("already exists") ||
+    message.includes("duplicate key") ||
+    message.includes("pg_type_typname_nsp_index")
+  );
+}
+
+async function runSchemaInit(): Promise<void> {
+  const client = getClient();
+  for (const statement of SCHEMA_STATEMENTS) {
+    try {
+      await client(statement);
+    } catch (error) {
+      // Concurrent cold starts can race on CREATE TABLE IF NOT EXISTS; if the
+      // object now exists, the schema is fine. Anything else is a real error.
+      if (!isIgnorableSchemaError(error)) throw error;
+    }
+  }
+}
+
+export function ensureSchema(): Promise<void> {
+  if (!schemaPromise) {
+    schemaPromise = runSchemaInit().catch((error) => {
+      // Allow a later request to retry after a transient failure.
+      schemaPromise = null;
+      throw error;
+    });
+  }
+  return schemaPromise;
 }
 
 type Query = { text: string; values: any[] };
@@ -88,6 +126,7 @@ function buildQuery(query: string, args: any[]): Query {
 }
 
 async function execAll(query: string, args: any[]): Promise<any[]> {
+  await ensureSchema();
   const { text, values } = buildQuery(query, args);
   const rows = await getClient()(text, values);
   return (rows || []) as any[];
@@ -99,6 +138,7 @@ async function execGet(query: string, args: any[]): Promise<any> {
 }
 
 async function execRun(query: string, args: any[]): Promise<any> {
+  await ensureSchema();
   const { text, values } = buildQuery(query, args);
   const result = await getClient()(text, values, { fullResults: true });
   const rows = Array.isArray(result?.rows) ? result.rows : [];
@@ -139,6 +179,7 @@ export async function all(sql: string, ...params: any[]) {
 // Also supports `.get()` on the returned promise for legacy call sites.
 function taggedQuery(strings: TemplateStringsArray, ...values: any[]): any {
   const promise = (async () => {
+    await ensureSchema();
     const rows = await getClient()(strings, ...values.map(normalizeValue));
     return (rows || []) as any[];
   })();
@@ -194,7 +235,7 @@ export function hashToken(token: string) {
 // --- Connection check ---
 export async function verifyConnection() {
   try {
-    await get("SELECT 1");
+    await getClient()("SELECT 1");
     return true;
   } catch {
     return false;

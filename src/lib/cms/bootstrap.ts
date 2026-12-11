@@ -6,7 +6,7 @@ import { seedCmsContent } from "./seed-content";
 let booted = false;
 export async function bootstrapCms() {
   if (booted) return;
-  ensureDb();
+  await ensureDb();
   await ensureSeedAdmin();
   await seedCmsContent();
   booted = true;

@@ -10,14 +10,14 @@ import { hashPassword, verifyPassword } from "./auth-crypto";
 export type AdminRole = "SUPER_ADMIN" | "CONTENT_ADMIN" | "EDITOR";
 
 export async function listUsers() {
-  ensureDb();
+  await ensureDb();
   return await db`
     SELECT id, name, email, role, is_active, last_login_at, created_at FROM users ORDER BY created_at DESC
   `;
 }
 
 export async function createUser(input: { name: string; email: string; password: string; role: AdminRole }) {
-  ensureDb();
+  await ensureDb();
   if (!input.name?.trim() || !input.email?.trim() || !input.password || input.password.length < 8) throw new Error("Name, email, and password (8+ chars) are required");
   if (!["SUPER_ADMIN", "CONTENT_ADMIN", "EDITOR"].includes(input.role)) throw new Error("Invalid role");
 
@@ -39,7 +39,7 @@ export async function createUser(input: { name: string; email: string; password:
 }
 
 export async function updateUser(idv: string, patch: any) {
-  ensureDb();
+  await ensureDb();
   const u = await db`SELECT * FROM users WHERE id=${idv}`.get();
   if (!u) throw new Error("User not found");
 

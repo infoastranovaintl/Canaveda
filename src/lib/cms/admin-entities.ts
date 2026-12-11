@@ -59,7 +59,7 @@ export const entityConfigs: Record<string, EntityConfig> = {
 
 // List entity items with featured image URLs
 export async function listEntity(name: string) {
-  ensureDb();
+  await ensureDb();
   const cfg = entityConfigs[name];
   if (!cfg) throw new Error("Unknown entity");
 
@@ -79,7 +79,7 @@ export async function listEntity(name: string) {
 
 // Get entity by ID
 export async function getEntity(name: string, idv: string) {
-  ensureDb();
+  await ensureDb();
   const cfg = entityConfigs[name];
   if (!cfg) throw new Error("Unknown entity");
   return await db.get(`SELECT * FROM ${cfg.table} WHERE id=?`, idv);
@@ -87,7 +87,7 @@ export async function getEntity(name: string, idv: string) {
 
 // Upsert entity (create or update)
 export async function upsertEntity(name: string, payload: any) {
-  ensureDb();
+  await ensureDb();
   const cfg = entityConfigs[name];
   if (!cfg) throw new Error("Unknown entity");
   const isNew = !payload.id;
@@ -169,7 +169,7 @@ export async function upsertEntity(name: string, payload: any) {
 
 // Delete entity
 export async function deleteEntity(name: string, idv: string) {
-  ensureDb();
+  await ensureDb();
   const cfg = entityConfigs[name];
   if (!cfg) throw new Error("Unknown entity");
 
