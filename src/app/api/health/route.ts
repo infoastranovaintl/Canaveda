@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureSchema, get } from "@/lib/cms/db";
+import { checkBlobStorage } from "@/lib/cms/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function GET() {
     process.env.VERCEL_BLOB_TOKEN || process.env.BLOB_READ_WRITE_TOKEN
   );
   const hasAuthSecret = Boolean(process.env.AUTH_SECRET);
+  const blobStorage = await checkBlobStorage();
 
   let database: "ok" | "unreachable" = "unreachable";
   let error: string | null = null;
@@ -35,7 +37,8 @@ export async function GET() {
       env: { hasDatabaseUrl, hasBlobToken, hasAuthSecret },
       database,
       error,
+      blobStorage,
     },
-    { status: database === "ok" ? 200 : 503 }
+    { status: database === "ok" && blobStorage.status === "ok" ? 200 : 503 }
   );
 }
