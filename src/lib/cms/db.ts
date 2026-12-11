@@ -42,6 +42,7 @@ function isIgnorableSchemaError(error: any) {
   return (
     message.includes("already exists") ||
     message.includes("duplicate key") ||
+    message.includes("duplicated") ||
     message.includes("pg_type_typname_nsp_index")
   );
 }

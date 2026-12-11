@@ -260,4 +260,12 @@ export const SCHEMA_STATEMENTS: string[] = [
   `CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_logs(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC)`,
+  // Older deploys could insert the same menu rows on every cold start. Collapse
+  // duplicates before adding the unique index that prevents them recurring.
+  `DELETE FROM menus a USING menus b
+     WHERE a.ctid > b.ctid
+       AND a.location = b.location
+       AND a.label = b.label
+       AND a.url = b.url`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_menus_unique ON menus(location, label, url)`,
 ];

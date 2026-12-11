@@ -71,7 +71,7 @@ export async function seedCmsContent() {
     // Header menus from navLinks
     for (let i = 0; i < navLinks.length; i++) {
       await db.run(
-        `INSERT INTO menus (id, location, label, url, sort_order, is_enabled) VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO menus (id, location, label, url, sort_order, is_enabled) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (location, label, url) DO NOTHING`,
         id("mnu_"), "header", navLinks[i].label, navLinks[i].href, i, 1
       );
     }
@@ -88,7 +88,7 @@ export async function seedCmsContent() {
     ];
     for (let i = 0; i < footerLinks.length; i++) {
       await db.run(
-        `INSERT INTO menus (id, location, label, url, sort_order, is_enabled) VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO menus (id, location, label, url, sort_order, is_enabled) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (location, label, url) DO NOTHING`,
         id("mnu_"), "footer", footerLinks[i][0], footerLinks[i][1], i, 1
       );
     }
@@ -125,34 +125,37 @@ export async function seedCmsContent() {
 
   // Insert fibers with featured images
   if (!(await has("fibers"))) {
-    const insFiber = db.prepare(`INSERT INTO fibers (id,name,slug,short_description,description,featured_image_id,gallery_json,properties_json,applications_json,processing_info,related_products_json,seo_title,seo_description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
+    const insFiber = db.prepare(`INSERT INTO fibers (id,name,slug,short_description,description,featured_image_id,gallery_json,properties_json,applications_json,processing_info,related_products_json,seo_title,seo_description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING RETURNING id`);
     for (let index = 0; index < seedFibers.length; index++) {
       const f = seedFibers[index];
       const fid = id("fib_");
-      // Note: upsertMediaFromUrl is async - in a full implementation,
-      // we'd need to await it here. For now, using placeholder image.
-      await insFiber.run(fid, f.name, f.slug, f.short, f.description, null, "[]", "[]", "[]", "", "[]", f.name, f.short, index, "published", nowIso(), nowIso());
-      // useMedia would be called here with the media ID
+      const imgId = f.image ? await upsertMediaFromUrl(f.image, `${f.name} image`, "fibers", f.name) : null;
+      const res = await insFiber.run(fid, f.name, f.slug, f.short, f.description, imgId, "[]", "[]", "[]", "", "[]", f.name, f.short, index, "published", nowIso(), nowIso());
+      if (imgId && res.rows?.length) await useMedia(imgId, "fiber", fid, "featured_image");
     }
   }
 
   // Insert technologies with featured images
   if (!(await has("technologies"))) {
-    const insTech = db.prepare(`INSERT INTO technologies (id,name,slug,short_description,description,featured_image_id,gallery_json,features_json,applications_json,research_info,development_stage,related_products_json,related_research_json,seo_title,seo_description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
+    const insTech = db.prepare(`INSERT INTO technologies (id,name,slug,short_description,description,featured_image_id,gallery_json,features_json,applications_json,research_info,development_stage,related_products_json,related_research_json,seo_title,seo_description,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING RETURNING id`);
     for (let index = 0; index < seedTech.length; index++) {
       const t = seedTech[index];
       const tid = id("tec_");
-      await insTech.run(tid, t.name, t.slug, t.short, t.description, null, "[]", JSON.stringify(t.features), JSON.stringify(t.applications), t.researchContext, "In development", JSON.stringify(t.relatedProducts), "[]", t.name, t.short, index, "published", nowIso(), nowIso());
+      const imgId = t.image ? await upsertMediaFromUrl(t.image, `${t.name} image`, "technologies", t.name) : null;
+      const res = await insTech.run(tid, t.name, t.slug, t.short, t.description, imgId, "[]", JSON.stringify(t.features), JSON.stringify(t.applications), t.researchContext, "In development", JSON.stringify(t.relatedProducts), "[]", t.name, t.short, index, "published", nowIso(), nowIso());
+      if (imgId && res.rows?.length) await useMedia(imgId, "technology", tid, "featured_image");
     }
   }
 
   // Insert products with featured images
   if (!(await has("products"))) {
-    const insProd = db.prepare(`INSERT INTO products (id,name,slug,category,short_description,description,featured_image_id,gallery_json,specifications_json,material_composition,applications_json,related_tech_json,seo_title,seo_description,featured,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
+    const insProd = db.prepare(`INSERT INTO products (id,name,slug,category,short_description,description,featured_image_id,gallery_json,specifications_json,material_composition,applications_json,related_tech_json,seo_title,seo_description,featured,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING RETURNING id`);
     for (let index = 0; index < seedProducts.length; index++) {
       const p = seedProducts[index];
       const pid = id("prd_");
-      await insProd.run(pid, p.name, p.slug, p.category, p.short, p.description, null, "[]", "[]", "", JSON.stringify(p.applications), JSON.stringify(p.relatedTech), p.name, p.short, index < 4 ? 1 : 0, index, "published", nowIso(), nowIso());
+      const imgId = p.image ? await upsertMediaFromUrl(p.image, `${p.name} image`, "products", p.name) : null;
+      const res = await insProd.run(pid, p.name, p.slug, p.category, p.short, p.description, imgId, "[]", "[]", "", JSON.stringify(p.applications), JSON.stringify(p.relatedTech), p.name, p.short, index < 4 ? 1 : 0, index, "published", nowIso(), nowIso());
+      if (imgId && res.rows?.length) await useMedia(imgId, "product", pid, "featured_image");
     }
     // Insert categories
     const insCat = db.prepare(`INSERT INTO categories (id,name,slug,type,sort_order) VALUES (?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
@@ -163,20 +166,24 @@ export async function seedCmsContent() {
 
   // Insert applications
   if (!(await has("applications"))) {
-    const insApp = db.prepare(`INSERT INTO applications (id,name,slug,description,featured_image_id,materials_json,related_tech_json,uses_json,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
+    const insApp = db.prepare(`INSERT INTO applications (id,name,slug,description,featured_image_id,materials_json,related_tech_json,uses_json,sort_order,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING RETURNING id`);
     for (let index = 0; index < seedApps.length; index++) {
       const a = seedApps[index];
       const aid = id("app_");
-      await insApp.run(aid, a.name, a.slug, a.description, null, JSON.stringify(a.materials), JSON.stringify(a.relatedTech), JSON.stringify(a.uses), index, "published", nowIso(), nowIso());
+      const imgId = a.image ? await upsertMediaFromUrl(a.image, `${a.name} image`, "applications", a.name) : null;
+      const res = await insApp.run(aid, a.name, a.slug, a.description, imgId, JSON.stringify(a.materials), JSON.stringify(a.relatedTech), JSON.stringify(a.uses), index, "published", nowIso(), nowIso());
+      if (imgId && res.rows?.length) await useMedia(imgId, "application", aid, "featured_image");
     }
   }
 
   // Insert news
   if (!(await has("news"))) {
-    const insNews = db.prepare(`INSERT INTO news (id,title,slug,excerpt,content_json,featured_image_id,gallery_json,category,tags_json,author,published_at,seo_title,seo_description,og_image_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING`);
+    const insNews = db.prepare(`INSERT INTO news (id,title,slug,excerpt,content_json,featured_image_id,gallery_json,category,tags_json,author,published_at,seo_title,seo_description,og_image_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (slug) DO NOTHING RETURNING id`);
     for (const a of seedArticles) {
       const nid = id("nws_");
-      await insNews.run(nid, a.title, a.slug, a.excerpt, JSON.stringify(a.content), null, "[]", a.category, "[]", "Canaveda", a.date, a.title, a.excerpt, null, "published", nowIso(), nowIso());
+      const imgId = a.image ? await upsertMediaFromUrl(a.image, `${a.title} image`, "news", a.title) : null;
+      const res = await insNews.run(nid, a.title, a.slug, a.excerpt, JSON.stringify(a.content), imgId, "[]", a.category, "[]", "Canaveda", a.date, a.title, a.excerpt, null, "published", nowIso(), nowIso());
+      if (imgId && res.rows?.length) await useMedia(imgId, "news", nid, "featured_image");
     }
   }
 
@@ -189,4 +196,49 @@ export async function seedCmsContent() {
   );
 
   return { seeded: true };
+}
+
+// Older seeds inserted content with a null featured_image_id, which made every
+// card fall back to the same placeholder image. Backfill real images from the
+// seed data for any row that still has no image. Safe to run on every boot.
+type ImageSeedRow = { slug: string; name?: string; title?: string; image?: string };
+
+const IMAGE_BACKFILL: {
+  table: string;
+  type: string;
+  rows: ImageSeedRow[];
+  label: (row: ImageSeedRow) => string;
+}[] = [
+  { table: "fibers", type: "fiber", rows: seedFibers, label: (r) => r.name || r.slug },
+  { table: "technologies", type: "technology", rows: seedTech, label: (r) => r.name || r.slug },
+  { table: "products", type: "product", rows: seedProducts, label: (r) => r.name || r.slug },
+  { table: "applications", type: "application", rows: seedApps, label: (r) => r.name || r.slug },
+  { table: "news", type: "news", rows: seedArticles, label: (r) => r.title || r.slug },
+];
+
+export async function backfillSeedImages() {
+  for (const cfg of IMAGE_BACKFILL) {
+    const missing = (await db.all(
+      `SELECT id, slug FROM ${cfg.table} WHERE featured_image_id IS NULL`
+    )) as any[];
+    if (!missing.length) continue;
+
+    const bySlug = new Map<string, ImageSeedRow>();
+    for (const row of cfg.rows) bySlug.set(row.slug, row);
+
+    for (const row of missing) {
+      const seedRow = bySlug.get(row.slug);
+      const image = seedRow?.image;
+      if (!seedRow || !image) continue;
+
+      const label = cfg.label(seedRow);
+      const mediaId = await upsertMediaFromUrl(image, `${label} image`, cfg.table, label);
+      await db.run(
+        `UPDATE ${cfg.table} SET featured_image_id=? WHERE id=?`,
+        mediaId,
+        row.id
+      );
+      await useMedia(mediaId, cfg.type, row.id, "featured_image");
+    }
+  }
 }
