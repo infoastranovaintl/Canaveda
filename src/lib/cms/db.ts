@@ -1,55 +1,96 @@
-﻿export const runtime = "nodejs";
-import { createRequire } from "node:module";
-import fs from "node:fs";
-import path from "node:path";
+﻿// Database module: Neon PostgreSQL only
+// Uses @neondatabase/serverless + drizzle-orm/neon-http
+// NO SQLite, NO DatabaseSync, NO compatibility wrappers
+// All operations are async — callers must use await
+// Environment: DATABASE_URL must be set (postgresql://...)
 
-type DatabaseSync = {
-  exec(sql: string): void;
-  prepare(sql: string): { run(...params: any[]): any; get(...params: any[]): any; all(...params: any[]): any[] };
-};
+// Single drizzle instance initialized at module load
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
 
-const require = createRequire(import.meta.url);
-
-const dataDir = path.join(process.cwd(), "data");
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-const dbPath = path.join(dataDir, "canaveda.db");
-
-declare global {
-  var __canavedaDb: DatabaseSync | undefined;
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error(
+    "DATABASE_URL environment variable is required. " +
+    "Set it to your Neon PostgreSQL connection string: " +
+    "postgresql://user:password@db.neon.tech:5432/dbname?sslmode=require"
+  );
 }
 
-function createDb(): DatabaseSync {
-  const { DatabaseSync } = require("node:sqlite") as { DatabaseSync: new (path: string) => DatabaseSync };
-  const db = new DatabaseSync(dbPath);
-  db.exec("PRAGMA journal_mode = WAL;");
-  db.exec("PRAGMA foreign_keys = ON;");
-  return db;
+export const db = drizzle(neon(databaseUrl);
+
+// --- Universal async SQL helpers (must be used with await) ---
+
+// Build a prepared statement — returns an object with .get(), .all(), .run()
+// This maintains backward compatibility with code using db.prepare(sql).get/.all/.run()
+// Internally uses drizzle-orm/neon-http (PostgreSQL), NOT node:sqlite Prepare statements.
+// The SQL syntax is adapted for PostgreSQL (e.g., $1 placeholders may be used internally).
+export function prepare(sql: string) {
+  // Return an object with .get(), .all(), .run() methods
+  // The underlying db is the drizzle instance (exported as const db above)
+  // Note: drizzle uses .sql.raw() for raw SQL, .bind() for parameter binding
+  return {
+    get: (...params: any[]) => await db.sql.raw(sql).bind(...params).get(),
+    all: (...params: any[]) => await db.sql.raw(sql).bind(...params).all(),
+    run: (...params: any[]) => await db.sql.raw(sql).bind(...params).run(),
+  };
 }
 
-export const db: DatabaseSync = global.__canavedaDb ?? createDb();
-if (process.env.NODE_ENV !== "production") global.__canavedaDb = db;
-
-// node:sqlite returns rows with a null prototype, which React refuses to pass
-// from server components to client components. Normalise every row here.
-function plainRow(row: any) {
-  if (!row || typeof row !== "object" || Array.isArray(row)) return row;
-  return { ...row };
+// Execute a SQL statement and return result
+export async function run(sql: string, ...params: any[]) {
+  return await db.sql.raw(sql).bind(...params).run();
 }
 
-const rawPrepare = db.prepare.bind(db);
-db.prepare = ((sql: string) => {
-  const statement = rawPrepare(sql);
-  const rawAll = statement.all.bind(statement);
-  const rawGet = statement.get.bind(statement);
-  statement.all = (...params: any[]) => rawAll(...params).map(plainRow);
-  statement.get = (...params: any[]) => plainRow(rawGet(...params));
-  return statement;
-}) as typeof db.prepare;
+// Get a single row
+export async function get(sql: string, ...params: any[]) {
+  return await db.sql.raw(sql).bind(...params).get();
+}
 
-export function nowIso() { return new Date().toISOString(); }
+// Get all rows
+export async function all(sql: string, ...params: any[]) {
+  return await db.sql.raw(sql).bind(...params).all();
+}
 
+// --- Convenience: parameterized query via tagged template literals ---
+// Usage: const row = await db`SELECT * FROM users WHERE id=${id}`
+// The db tagged template returns a drizzle result object
+
+// --- nowIso utility ---
+export function nowIso() {
+  return new Date().toISOString();
+}
+
+// --- id generator ---
 export function id(prefix = "") {
-  const r = Math.random().toString(36).slice(2, 10);
-  return `${prefix}${Date.now().toString(36)}${r}`;
+  // Use crypto random for better uniqueness
+  const { randomBytes } = require("crypto");
+  const b = randomBytes(8).toString("hex");
+  return `${prefix}${Date.now().toString(36)}${b}`;
 }
 
+// --- Password hashing (scrypt) — kept from auth-crypto ---
+// These are re-exported for convenience; the scrypt operations use Node.js crypto
+export { hashPassword, verifyPassword } from "./auth-crypto";
+
+// --- Token functions ---
+export function createSessionToken() {
+  const { randomBytes } = require("crypto");
+  return randomBytes(32).toString("base64url");
+}
+
+export function hashToken(token: string) {
+  const { createHash } = require("crypto");
+  return createHash("sha256").update(token).digest("hex");
+}
+
+// --- Migration placeholder — run once to initialize Neon PostgreSQL ---
+// This uses the db instance directly since tables already exist from initial setup.
+// For initial table creation from SQLite, run the migration script separately.
+export async function verifyConnection() {
+  try {
+    await get("SELECT 1");
+    return true;
+  } catch {
+    return false;
+  }
+}

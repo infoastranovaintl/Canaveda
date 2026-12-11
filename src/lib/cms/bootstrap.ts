@@ -4,11 +4,11 @@ import { ensureSeedAdmin } from "./auth";
 import { seedCmsContent } from "./seed-content";
 
 let booted = false;
-export function bootstrapCms() {
+export async function bootstrapCms() {
   if (booted) return;
   ensureDb();
-  ensureSeedAdmin();
-  seedCmsContent();
+  await ensureSeedAdmin();
+  await seedCmsContent();
   booted = true;
 }
 

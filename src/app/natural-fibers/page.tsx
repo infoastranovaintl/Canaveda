@@ -10,9 +10,9 @@ const flow = [
   { icon: Sprout, label: "Fiber Preparation" }, { icon: Spline, label: "Yarn & Fabric Development" },
   { icon: FlaskConical, label: "Material Formulation" }, { icon: PackageCheck, label: "Product Development" }, { icon: Factory, label: "Commercial Scale" },
 ];
-export default function NaturalFibersPage() {
+export default async function NaturalFibersPage() {
   bootstrapCms();
-  const fibers = listFibers(true);
+  const fibers = (await listFibers(true));
   return (<><PageHero title="Diverse Fibers. Infinite Possibilities." description="Canaveda builds a multi-fiber platform that turns regenerative natural resources into textiles, materials, ingredients and products." image="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=80" />
     <section className="section-pad bg-offwhite"><div className="container-shell max-w-3xl"><h2 className="section-title">One Platform. Many Natural Pathways.</h2><p className="mt-6 text-ink/75 leading-8">Canaveda does not treat hemp as a single-product story. We use it as the starting point of a broader natural-fiber platform that includes nettle, banana, linen and other regenerative fibers. This gives us the flexibility to develop the right material for the right application.</p></div></section>
     {fibers.map((f:any,i:number)=>(<section key={f.id} id={f.slug} className={`section-pad ${i%2===0?"bg-cream":"bg-offwhite"}`}><div className="container-shell grid gap-12 lg:grid-cols-2 lg:items-center">

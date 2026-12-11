@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 export default async function FibersAdmin() {
   bootstrapCms(); await requireAdmin("fibers");
-  const items = listEntity("fibers"); const media = listMedia({}).map((m:any)=>({id:m.id,title:m.title,url:m.url,alt_text:m.alt_text}));
+  const items = (await listEntity("fibers")) as any[]; const media = (await listMedia({})).map((m:any)=>({id:m.id,title:m.title,url:m.url,alt_text:m.alt_text}));
   return <EntityAdminClient entity="fibers" title="Fibers" description="Manage fiber platform content and images." items={items as any} media={media as any} publicHref="/natural-fibers#{slug}" fields={[
     {key:"name",label:"Name"},{key:"slug",label:"Slug"},{key:"status",label:"Status",type:"select",options:["published","draft"]},
     {key:"short_description",label:"Short description",type:"textarea"},{key:"description",label:"Description",type:"textarea"},

@@ -18,7 +18,7 @@ export default async function TechDetail({ params }: { params: Promise<{ slug: s
   bootstrapCms();
   const { slug } = await params; const t:any = getTechnologyBySlug(slug, true); if (!t) return notFound();
   const features = safe(t.features_json); const applications = safe(t.applications_json);
-  const others = listTechnologies(true).filter((x:any)=>x.slug!==t.slug).slice(0,3);
+  const others = (await listTechnologies(true)).filter((x:any)=>x.slug!==t.slug).slice(0,3);
   return (<>
     <section className="bg-forest text-cream py-16 md:py-24"><div className="container-shell">
       <Link href="/technology" className="inline-flex items-center gap-2 text-sm text-cream/70 hover:text-cream"><ArrowLeft size={16} /> Back to technologies</Link>

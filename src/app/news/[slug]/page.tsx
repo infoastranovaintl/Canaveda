@@ -18,7 +18,7 @@ export default async function ArticleDetail({ params }: { params: Promise<{ slug
   bootstrapCms();
   const { slug } = await params; const a:any = getNewsBySlug(slug, true); if (!a) return notFound();
   const content = safe(a.content_json);
-  const related = listNews(true).filter((x:any)=>x.slug!==a.slug).slice(0,3);
+  const related = (await listNews(true)).filter((x:any)=>x.slug!==a.slug).slice(0,3);
   return (<>
     <section className="bg-forest text-cream py-16 md:py-24"><div className="container-shell max-w-4xl">
       <Link href="/news" className="inline-flex items-center gap-2 text-sm text-cream/70 hover:text-cream"><ArrowLeft size={16} /> Back to news</Link>

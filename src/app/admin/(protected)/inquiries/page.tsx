@@ -14,14 +14,14 @@ async function updateInquiryAction(formData: FormData) {
   const id = String(formData.get("id")||"");
   const status = String(formData.get("status")||"new");
   const internal_notes = String(formData.get("internal_notes")||"");
-  db.prepare(`UPDATE inquiries SET status=?, internal_notes=?, updated_at=? WHERE id=?`).run(status, internal_notes, new Date().toISOString(), id);
+  await db.prepare(`UPDATE inquiries SET status=?, internal_notes=?, updated_at=? WHERE id=?`).run(status, internal_notes, new Date().toISOString(), id);
   revalidatePath("/admin/inquiries");
 }
 
 export default async function AdminInquiries() {
   bootstrapCms();
   await requireAdmin("contacts");
-  const items = listInquiries();
+  const items = (await listInquiries()) as any[];
   return <div className="space-y-5">
     <div><p className="text-xs tracking-[0.2em] uppercase text-[#6b8f5e]">CRM</p><h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-[#244a30]">Inquiries</h1><p className="mt-1 text-sm text-stone-600">Contact and partnership submissions stored in the CMS database.</p></div>
     <div className="space-y-3">

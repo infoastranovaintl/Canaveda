@@ -7,15 +7,15 @@ import { db } from "@/lib/cms/db";
 import { mediaStats } from "@/lib/cms/media";
 import Link from "next/link";
 
-function count(table: string, where = "") {
-  const row = db.prepare(`SELECT COUNT(*) as c FROM ${table}${where ? ` WHERE ${where}` : ""}`).get() as any;
+async function count(table: string, where = "") {
+  const row = (await db.prepare(`SELECT COUNT(*) as c FROM ${table}${where ? ` WHERE ${where}` : ""}`)).get() as any;
   return row.c as number;
 }
 
 export default async function AdminDashboard() {
   bootstrapCms();
   const { user } = await requireAdmin("dashboard");
-  const stats = mediaStats();
+  const stats = (await mediaStats()) as any;
   const cards = [
     { label: "Published Products", value: count("products", "status='published'"), href: "/admin/products" },
     { label: "News / Articles", value: count("news"), href: "/admin/news" },
@@ -25,8 +25,8 @@ export default async function AdminDashboard() {
     { label: "Fibers", value: count("fibers"), href: "/admin/fibers" },
   ];
   const recentMedia = stats.recent as any[];
-  const recentLogs = db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 8`).all() as any[];
-  const recentInquiries = db.prepare(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 5`).all() as any[];
+  const recentLogs = (await db.prepare(`SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 8`)).all() as any[];
+  const recentInquiries = (await db.prepare(`SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 5`)).all() as any[];
 
   return (
     <div className="space-y-6">

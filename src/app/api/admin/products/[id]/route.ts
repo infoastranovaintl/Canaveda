@@ -13,7 +13,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await params;
   const body = await req.json();
-  const prev = db.prepare(`SELECT * FROM products WHERE id=?`).get(id) as any;
+  const prev = (await db.prepare(`SELECT * FROM products WHERE id=?`)).get(id) as any;
   if (!prev) return NextResponse.json({ error: "Not found" }, { status: 404 });
   let prevApplications: string[] = [];
   try { const parsed = JSON.parse(prev.applications_json || "[]"); if (Array.isArray(parsed)) prevApplications = parsed; } catch {}
@@ -32,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     status: body.status === "draft" ? "draft" : "published",
     updated_at: now(),
   };
-  db.prepare(`UPDATE products SET name=@name,slug=@slug,category=@category,short_description=@short_description,description=@description,featured_image_id=@featured_image_id,applications_json=@applications_json,seo_title=@seo_title,seo_description=@seo_description,featured=@featured,status=@status,updated_at=@updated_at WHERE id=@id`).run(next);
+  await db.prepare(`UPDATE products SET name=@name,slug=@slug,category=@category,short_description=@short_description,description=@description,featured_image_id=@featured_image_id,applications_json=@applications_json,seo_title=@seo_title,seo_description=@seo_description,featured=@featured,status=@status,updated_at=@updated_at WHERE id=@id`).run(next);
   syncEntityMediaUsages("product", id, { featured_image: next.featured_image_id || null });
   logActivity(auth.session!.user, "update", "products", "product", id, { slug: prev.slug });
   return NextResponse.json({ ok: true });

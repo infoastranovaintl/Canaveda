@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   icons: { icon: "/logo/logo.jpeg" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   bootstrapCms();
   ensureDb();
   const site = getSetting("site", { name: "Canaveda", tagline: "Inspired by Nature, Made for Life", description: "", email: "info@canaveda.com", phone: "", address: "" });
-  const menus = db.prepare(`SELECT * FROM menus WHERE is_enabled=1 ORDER BY location, sort_order, label`).all() as any[];
+  const menus = (await db.prepare(`SELECT * FROM menus WHERE is_enabled=1 ORDER BY location, sort_order, label`)).all() as any[];
   const header = menus.filter(m=>m.location==="header").map(m=>({label:m.label, href:m.url}));
   const footer = menus.filter(m=>m.location==="footer").map(m=>({label:m.label, href:m.url}));
   return (

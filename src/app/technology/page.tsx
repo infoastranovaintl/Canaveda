@@ -5,9 +5,9 @@ import { PageHero } from "@/components/shared/PageHero";
 import { Reveal } from "@/components/shared/Reveal";
 export const runtime = "nodejs"; export const dynamic = "force-dynamic";
 export const metadata = { title: "Technology & IP" };
-export default function TechnologyPage() {
+export default async function TechnologyPage() {
   bootstrapCms();
-  const technologies = listTechnologies(true).map((t:any)=>({...t,image:t.image_url,short:t.short_description,features:t.features_json}));
+  const technologies = (await listTechnologies(true)).map((t:any)=>({...t,image:t.image_url,short:t.short_description,features:t.features_json}));
   return (<><PageHero title="Building Intellectual Property From Nature." description="Canaveda develops material technologies and know-how across textiles, biomaterials, composites and food ingredients - creating a platform designed for licensing, partnership and scale." image="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1800&q=80" />
     <section className="section-pad bg-offwhite"><div className="container-shell">
       <Reveal><div className="max-w-3xl"><h2 className="section-title">From Research to Real-World Applications.</h2><p className="mt-6 text-ink/75 leading-8">Each Canaveda technology represents a platform of research, formulation, prototyping and application development. We work with partners to adapt these platforms to specific industry needs and to bring natural-fiber innovation to market.</p></div></Reveal>

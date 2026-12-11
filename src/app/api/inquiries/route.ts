@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const type = String(body.type || "contact").trim();
   if (!full_name || !email || !message) return NextResponse.json({ error: "Name, email, and message are required." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Invalid email." }, { status: 400 });
-  const idv = createInquiry({
+  const idv = await createInquiry({
     type,
     full_name,
     email,
