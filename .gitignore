@@ -25,5 +25,8 @@ test-results/
 # local database output
 packages/database/drizzle/meta/_journal.json.bak
 
+# one-off export of the previous CMS database (contains content, do not commit)
+old-data-backup/
+
 # local tools
 .freebuff/

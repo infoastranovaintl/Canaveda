@@ -1,9 +1,14 @@
-import { loadEnvConfig } from "@next/env";
+import { createRequire } from "node:module";
+
 import { parseServerEnv } from "@canaveda/config";
 import { createDatabase, users } from "@canaveda/database";
 import { getAuth } from "@canaveda/auth/server";
 import { emailSchema, passwordSchema, personNameSchema } from "@canaveda/validation";
 import { eq } from "drizzle-orm";
+
+// @next/env is CommonJS, so a named ESM import fails under tsx. Require it instead.
+const require = createRequire(import.meta.url);
+const { loadEnvConfig } = require("@next/env") as typeof import("@next/env");
 
 // Next loads .env.local for the app. A plain tsx script must do it explicitly.
 loadEnvConfig(process.cwd());
