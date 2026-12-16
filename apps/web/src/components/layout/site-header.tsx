@@ -13,7 +13,6 @@ const navigation = [
   { href: "/shop", label: "Shop" },
   { href: "/collections", label: "Collections" },
   { href: "/materials", label: "Materials" },
-  { href: "/about", label: "About" },
 ];
 
 export function SiteHeader() {

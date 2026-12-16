@@ -154,24 +154,7 @@ export function HeroCarousel() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Soft fibre-tinted backdrop. It keeps the hero from reading as a flat white field. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <div
-          className="absolute top-1/2 left-1/2 h-[min(86vh,44rem)] w-[min(86vh,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          style={{
-            background:
-              "radial-gradient(circle, color-mix(in srgb, var(--color-accent-fill) 30%, transparent) 0%, color-mix(in srgb, var(--color-accent-fill) 12%, transparent) 46%, transparent 72%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-40"
-          style={{
-            background:
-              "linear-gradient(to top, color-mix(in srgb, var(--color-accent-fill) 10%, transparent), transparent)",
-          }}
-        />
-      </div>
-
+      {/* The illustrations sit on the plain background. The title and description stay clear. */}
       {/* Illustrations sit below the copy layer so the title and description always stay clear. */}
       <div className="pointer-events-none absolute inset-0 z-10">
         {slides.map((s, i) => {
@@ -195,7 +178,7 @@ export function HeroCarousel() {
                   height={s.imageHeight ?? 755}
                   priority
                   unoptimized
-                  className={`pointer-events-none h-full w-full object-contain px-3 pt-40 pb-48 select-none drop-shadow-[0_20px_32px_rgba(32,41,27,0.18)] sm:px-[10%] sm:pt-36 sm:pb-48 lg:px-[16%] lg:pt-32 lg:pb-48 dark:brightness-[1.1] dark:saturate-[1.05] dark:drop-shadow-[0_26px_46px_rgba(0,0,0,0.5)] ${
+                  className={`pointer-events-none h-full w-full object-contain px-3 pt-24 pb-32 select-none drop-shadow-[0_20px_32px_rgba(32,41,27,0.18)] sm:px-[10%] sm:pt-36 sm:pb-48 lg:px-[16%] lg:pt-32 lg:pb-48 dark:brightness-[1.1] dark:saturate-[1.05] dark:drop-shadow-[0_26px_46px_rgba(0,0,0,0.5)] ${
                     s.imageClassName ?? ""
                   }`}
                 />

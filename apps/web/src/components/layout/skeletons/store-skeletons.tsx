@@ -11,9 +11,6 @@ import { SkeletonCard, SkeletonField, SkeletonFrame, SkeletonPill } from "./prim
 function HeroSkeleton() {
   return (
     <section className="relative h-[calc(100svh-6.5rem)] min-h-[34rem] overflow-hidden bg-background sm:h-[calc(100svh-4rem)]">
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="size-[min(74vh,36rem)] rounded-full bg-surface-muted/75" />
-      </div>
       <Container className="relative flex h-full flex-col justify-between pt-5 pb-5 sm:pt-8 sm:pb-9 lg:pt-10 lg:pb-10">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 max-w-[66%] sm:max-w-[58%] lg:max-w-[48%]">
