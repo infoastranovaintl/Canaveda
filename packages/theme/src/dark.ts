@@ -1,0 +1,26 @@
+import { palette, type SemanticColors } from "./colors";
+
+export const darkColors: SemanticColors = {
+  background: palette.charcoal,
+  surface: palette.pine,
+  "surface-muted": palette.lichen,
+  foreground: palette.linen,
+  "muted-foreground": palette.mist,
+  primary: palette.sage,
+  "primary-foreground": "#11180d",
+  accent: palette.copper,
+  "accent-foreground": "#1f170b",
+  "accent-fill": "#5a7a38",
+  border: palette.mossDark,
+  "border-strong": palette.mossDarker,
+  overlay: palette.charcoal,
+  ring: palette.sage,
+  success: "#9bc08d",
+  warning: "#dfae64",
+  danger: "#ee9a8a",
+  "danger-foreground": "#2a130f",
+  panel: palette.pinePanel,
+  "panel-deep": palette.pineDeep,
+  "panel-foreground": palette.linen,
+  "panel-muted": palette.sageMuted,
+};

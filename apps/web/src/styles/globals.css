@@ -1,0 +1,393 @@
+@import "tailwindcss";
+@import "@canaveda/theme/theme.css";
+@source "../../../../packages/ui/src";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geom), sans-serif;
+  --font-display: var(--font-geom), sans-serif;
+
+  --color-background: var(--canaveda-background);
+  --color-surface: var(--canaveda-surface);
+  --color-surface-muted: var(--canaveda-surface-muted);
+  --color-foreground: var(--canaveda-foreground);
+  --color-muted-foreground: var(--canaveda-muted-foreground);
+  --color-primary: var(--canaveda-primary);
+  --color-primary-foreground: var(--canaveda-primary-foreground);
+  --color-accent: var(--canaveda-accent);
+  --color-accent-foreground: var(--canaveda-accent-foreground);
+  --color-accent-fill: var(--canaveda-accent-fill);
+  --color-border: var(--canaveda-border);
+  --color-border-strong: var(--canaveda-border-strong);
+  --color-overlay: var(--canaveda-overlay);
+  --color-ring: var(--canaveda-ring);
+  --color-success: var(--canaveda-success);
+  --color-warning: var(--canaveda-warning);
+  --color-danger: var(--canaveda-danger);
+  --color-danger-foreground: var(--canaveda-danger-foreground);
+  --color-panel: var(--canaveda-panel);
+  --color-panel-deep: var(--canaveda-panel-deep);
+  --color-panel-foreground: var(--canaveda-panel-foreground);
+  --color-panel-muted: var(--canaveda-panel-muted);
+
+  --radius-xs: var(--canaveda-radius-xs);
+  --radius-sm: var(--canaveda-radius-sm);
+  --radius-md: var(--canaveda-radius-md);
+  --radius-lg: var(--canaveda-radius-lg);
+  --radius-xl: var(--canaveda-radius-xl);
+  --radius-2xl: var(--canaveda-radius-2xl);
+  --radius-3xl: var(--canaveda-radius-3xl);
+
+  --shadow-soft: var(--canaveda-shadow-soft);
+  --shadow-lifted: var(--canaveda-shadow-lifted);
+}
+
+@theme {
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-scale-in: scale-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-in-right: slide-in-right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-in-left: slide-in-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-accordion-down: accordion-down 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-accordion-up: accordion-up 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  * {
+    scrollbar-width: none;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition ::before,
+html.theme-transition ::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: ease !important;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Soft, small scroll/intro motion for hero and reveals */
+@keyframes hero-bounce-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.001);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-word-in {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-50% + 12px)) scale(0.997);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(calc(-50% - 2px)) scale(1.001);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.hero-image {
+  animation: hero-bounce-in 780ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.hero-word {
+  animation: hero-word-in 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .hero-word {
+    animation: none !important;
+  }
+}
+
+/* Green accent fill for buttons (origin: bottom center point) */
+.btn-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 600ms ease,
+    border-color 600ms ease,
+    background-color 600ms ease,
+    box-shadow 600ms ease;
+}
+.btn-fill > * {
+  position: relative;
+  z-index: 1;
+}
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--btn-fill, var(--canaveda-accent-fill));
+  transform: translate(-50%, 50%) scale(0);
+  transform-origin: 50% 100%;
+  opacity: 0.98;
+  transition:
+    transform 2000ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+  z-index: -1;
+  pointer-events: none;
+}
+.btn-fill:hover,
+.btn-fill:focus-visible,
+.btn-fill:active {
+  color: #ffffff !important;
+  border-color: var(--btn-fill, var(--canaveda-accent-fill)) !important;
+}
+.btn-fill:hover::before,
+.btn-fill:focus-visible::before,
+.btn-fill:active::before,
+.btn-fill.btn-filled::before {
+  transform: translate(-50%, 50%) scale(1);
+  opacity: 1;
+}
+.btn-fill.btn-filled {
+  color: #ffffff !important;
+  border-color: var(--btn-fill, var(--canaveda-accent-fill)) !important;
+}
+
+.back-to-top {
+  transition:
+    color 600ms ease,
+    border-color 600ms ease,
+    background-color 600ms ease,
+    box-shadow 600ms ease,
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+
+/* Deep feature panels and footer surfaces. They stay dark in light mode and
+   become a lifted forest-surface treatment in dark mode. */
+.feature-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--canaveda-panel-foreground) 14%, transparent);
+  color: var(--canaveda-panel-foreground);
+  background:
+    radial-gradient(
+      85% 120% at 100% 0%,
+      color-mix(in srgb, var(--canaveda-panel-muted) 26%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(140deg, var(--canaveda-panel) 0%, var(--canaveda-panel-deep) 100%);
+  box-shadow: var(--canaveda-shadow-lifted);
+}
+
+.site-footer {
+  position: relative;
+  border-top: 1px solid var(--canaveda-border);
+  background:
+    radial-gradient(
+      70% 130% at 90% 0%,
+      color-mix(in srgb, var(--canaveda-accent-fill) 12%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--canaveda-surface);
+}
+
+.dark .site-footer {
+  background:
+    radial-gradient(
+      70% 130% at 90% 0%,
+      color-mix(in srgb, var(--canaveda-accent-fill) 20%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--canaveda-surface);
+}
+
+/* Product preview lightbox */
+@keyframes lightbox-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lightbox-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.lightbox-overlay[data-state="open"] {
+  animation: lightbox-overlay-in 220ms ease-out both;
+}
+
+.lightbox-overlay[data-state="closed"] {
+  animation: lightbox-overlay-out 160ms ease-in both;
+}
+
+.lightbox-content[data-state="open"] {
+  animation: lightbox-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-content[data-state="closed"] {
+  animation: lightbox-out 170ms ease-in both;
+}

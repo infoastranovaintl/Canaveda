@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# environment
+.env
+.env.*
+!.env.example
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# tooling
+.vercel/
+.DS_Store
+.superpowers/
+
+# local database output
+packages/database/drizzle/meta/_journal.json.bak
+
+# local tools
+.freebuff/
