@@ -43,27 +43,6 @@ const slides: HeroSlide[] = [
     href: "/shop?material=nettle",
   },
   {
-    name: "Flax",
-    scientific: "Linum usitatissimum",
-    description: "The plant behind linen — crisp, absorbent and made to soften with wear.",
-    image: "/brand/flax.svg",
-    alt: "Illustration of a flax plant in flower",
-    imageWidth: 467,
-    imageHeight: 930,
-    href: "/shop?material=flax",
-  },
-  {
-    name: "Banana",
-    scientific: "Musa spp.",
-    description:
-      "A soft leaf fibre recovered from banana stems, woven into light, breathable cloth.",
-    image: "/brand/banana.svg",
-    alt: "Illustration of a bunch of bananas",
-    imageWidth: 617,
-    imageHeight: 641,
-    href: "/shop?material=banana",
-  },
-  {
     name: "Cotton",
     scientific: "Gossypium hirsutum",
     description: "Soft, breathable and familiar — an everyday fibre with a clean, natural hand.",
@@ -74,16 +53,6 @@ const slides: HeroSlide[] = [
     imageClassName:
       "contrast-[1.35] saturate-[1.45] brightness-[0.92] dark:brightness-[1.15] dark:contrast-[1.15]",
     href: "/shop?material=cotton",
-  },
-  {
-    name: "Wool",
-    scientific: "Ovis aries",
-    description: "Warm, resilient and naturally insulating, spun for cool-weather layers.",
-    image: "/brand/wool.svg",
-    alt: "Illustration of a ball of wool with a knitting needle",
-    imageWidth: 844,
-    imageHeight: 972,
-    href: "/shop?material=wool",
   },
 ];
 

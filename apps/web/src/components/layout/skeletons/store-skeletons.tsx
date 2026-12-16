@@ -19,7 +19,7 @@ function HeroSkeleton() {
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <Skeleton className="h-1.5 w-6 rounded-full" />
-            {Array.from({ length: 5 }).map((_, index) => (
+            {Array.from({ length: 2 }).map((_, index) => (
               <Skeleton key={index} className="size-1.5 rounded-full" />
             ))}
             <Skeleton className="ml-1 hidden h-3 w-10 sm:block" />
