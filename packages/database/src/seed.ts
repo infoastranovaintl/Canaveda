@@ -244,7 +244,7 @@ export async function seedDatabase(db: SeedExecutor): Promise<void> {
         ${product.description},
         ${titleCase(product.materialSlug) + " fibre"},
         ${"Hand wash cold or gentle cycle. Dry in shade. Do not bleach."},
-        ${"Nepal"},
+        ${"NP"},
         'active',
         ${product.featured ?? false},
         ${product.name},
