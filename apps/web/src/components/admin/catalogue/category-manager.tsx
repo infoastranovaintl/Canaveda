@@ -151,14 +151,14 @@ export function CategoryManager({ categories, canEdit }: CategoryManagerProps) {
           </p>
         </div>
       ) : (
-        <div className="mt-8">
+        <div className="mt-8 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Category</TableHead>
                 <TableHead>Parent</TableHead>
                 <TableHead>Products</TableHead>
-                <TableHead>Position</TableHead>
+                <TableHead className="hidden sm:table-cell">Position</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -177,7 +177,7 @@ export function CategoryManager({ categories, canEdit }: CategoryManagerProps) {
                   <TableCell>
                     <Badge variant="outline">{category.productCount}</Badge>
                   </TableCell>
-                  <TableCell>{category.position}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{category.position}</TableCell>
                   <TableCell className="text-right">
                     {canEdit ? (
                       <Button

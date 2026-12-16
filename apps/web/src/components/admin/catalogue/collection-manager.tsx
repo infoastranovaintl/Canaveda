@@ -162,14 +162,14 @@ export function CollectionManager({
           </p>
         </div>
       ) : (
-        <div className="mt-8">
+        <div className="mt-8 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Collection</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Products</TableHead>
-                <TableHead>Position</TableHead>
+                <TableHead className="hidden sm:table-cell">Position</TableHead>
                 <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -188,7 +188,7 @@ export function CollectionManager({
                   <TableCell>
                     <Badge variant="outline">{collection.productCount}</Badge>
                   </TableCell>
-                  <TableCell>{collection.position}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{collection.position}</TableCell>
                   <TableCell className="text-right">
                     {canEdit ? (
                       <Button

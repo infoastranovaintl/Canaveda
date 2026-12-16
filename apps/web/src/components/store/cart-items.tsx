@@ -70,8 +70,11 @@ export function CartItems({ lines }: { lines: CartLine[] }) {
           const blocked = !line.active || line.quantity > line.available;
 
           return (
-            <li key={line.id} className="grid gap-5 py-6 sm:grid-cols-[7rem_1fr_auto]">
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-surface-muted">
+            <li
+              key={line.id}
+              className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[7rem_1fr_auto] sm:gap-5"
+            >
+              <div className="relative aspect-square w-20 self-start overflow-hidden rounded-xl bg-surface-muted sm:w-full sm:self-auto">
                 {line.imageUrl ? (
                   <Image
                     src={line.imageUrl}
@@ -141,7 +144,7 @@ export function CartItems({ lines }: { lines: CartLine[] }) {
                 </div>
               </div>
 
-              <p className="text-right font-medium">
+              <p className="col-span-2 text-right font-medium sm:col-span-1 sm:col-start-3 sm:row-start-1">
                 {formatMoney({ amount: line.lineTotalMinor, currency: line.currency })}
               </p>
             </li>

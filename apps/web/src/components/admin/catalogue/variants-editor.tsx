@@ -211,63 +211,65 @@ export function VariantsEditor({ productId, variants, canEdit }: VariantsEditorP
           </p>
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Variant</TableHead>
-              <TableHead>SKU</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((variant) => (
-              <TableRow key={variant.id}>
-                <TableCell className="font-medium">{variant.title}</TableCell>
-                <TableCell className="text-muted-foreground">{variant.sku}</TableCell>
-                <TableCell>
-                  {formatMoney(money(variant.priceMinor, variant.currency))}
-                  {variant.compareAtPriceMinor !== null ? (
-                    <span className="ml-2 text-xs text-muted-foreground line-through">
-                      {formatMoney(money(variant.compareAtPriceMinor, variant.currency))}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell>{variant.stockQuantity}</TableCell>
-                <TableCell>
-                  <Badge variant={variant.active ? "success" : "neutral"}>
-                    {variant.active ? "active" : "inactive"}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  {canEdit ? (
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => openEdit(variant)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        loading={busyId === variant.id}
-                        onClick={() => toggleActive(variant)}
-                      >
-                        {variant.active ? "Deactivate" : "Activate"}
-                      </Button>
-                    </div>
-                  ) : null}
-                </TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Variant</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {items.map((variant) => (
+                <TableRow key={variant.id}>
+                  <TableCell className="font-medium">{variant.title}</TableCell>
+                  <TableCell className="text-muted-foreground">{variant.sku}</TableCell>
+                  <TableCell>
+                    {formatMoney(money(variant.priceMinor, variant.currency))}
+                    {variant.compareAtPriceMinor !== null ? (
+                      <span className="ml-2 text-xs text-muted-foreground line-through">
+                        {formatMoney(money(variant.compareAtPriceMinor, variant.currency))}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>{variant.stockQuantity}</TableCell>
+                  <TableCell>
+                    <Badge variant={variant.active ? "success" : "neutral"}>
+                      {variant.active ? "active" : "inactive"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {canEdit ? (
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openEdit(variant)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          loading={busyId === variant.id}
+                          onClick={() => toggleActive(variant)}
+                        >
+                          {variant.active ? "Deactivate" : "Activate"}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
