@@ -55,6 +55,6 @@ export default async function SkeletonCheckPage({
   searchParams: Promise<{ s?: string }>;
 }) {
   const { s = "collections" } = await searchParams;
-  const render = map[s] ?? map.collections;
+  const render = map[s] ?? map.collections ?? (() => null);
   return <div className="min-h-dvh bg-background">{render()}</div>;
 }
