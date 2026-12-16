@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CANAVEDA">
+  <circle
+    cx="256"
+    cy="256"
+    r="160"
+    fill="none"
+    stroke="#2e4a1f"
+    stroke-width="72"
+    stroke-linecap="round"
+    stroke-dasharray="838 167"
+    transform="rotate(30 256 256)"
+  />
+</svg>
