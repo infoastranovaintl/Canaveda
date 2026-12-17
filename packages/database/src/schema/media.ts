@@ -16,8 +16,10 @@ import { users } from "./auth";
 export const mediaStatusEnum = pgEnum("media_status", ["pending", "ready", "failed"]);
 export const mediaVisibilityEnum = pgEnum("media_visibility", ["public", "private"]);
 
+// This database is shared with another app that uses the name "media" for its
+// own table. Canaveda's media rows live in "legacy_media".
 export const media = pgTable(
-  "media",
+  "legacy_media",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     pathname: text("pathname").notNull(),

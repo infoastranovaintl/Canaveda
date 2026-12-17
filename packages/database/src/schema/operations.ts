@@ -28,8 +28,10 @@ export const inventoryMovements = pgTable(
   ],
 );
 
+// This database is shared with another app that uses the name "audit_logs" for
+// its own table. Canaveda's audit rows live in "legacy_audit_logs".
 export const auditLogs = pgTable(
-  "audit_logs",
+  "legacy_audit_logs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     actorId: text("actor_id").references(() => users.id, { onDelete: "set null" }),
